@@ -11765,7 +11765,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const duelNow=k=>{try{const p=P(),l=L[p.l];return !!(l&&l.duel&&steps(l)[p.st]==='duel'&&((DU[l.duel].who===KE)===(k==='kero')))}catch(e){return false}};
  let steps=l=>(l.voc?['learn','mission']:['learn','hunt','game','mission']).concat(l.duel?['duel']:[],['done']);
  const allW=L.flatMap(l=>l.words);
- const known=()=>{const p=P(),o=[];for(let i=0;i<=Math.min(p.l,L.length-1);i++){const l=L[i];if(l.row)o.push(...l.row);if(!l.row&&!l.long)o.push(...ITEMS(l).map(x=>x[0]))}return o};
+ const known=()=>{const p=window.PRO6?PRO6():P(),o=[];for(let i=0;i<L.length;i++){const l=L[i];if(!(i===p.l||(p.done||[]).includes(l.id)))continue;if(l.row)o.push(...l.row);if(!l.row&&!l.long)o.push(...ITEMS(l).map(x=>x[0]))}return o};
  const readOf=c=>{const d=DAK.find(x=>x[0]===c)||SMALL.find(x=>x[0]===c)||KDAK.find(x=>x[0]===c)||KSMALL.find(x=>x[0]===c)||LONGW.find(x=>x[0]===c);return d?d[1]:rd(c)};
  /* une question sur un kana : lecture, ou l'inverse (trouver le kana d'après le son) */
  const kanaQ=(c,pool)=>{const r=readOf(c),others=shuf(pool.filter(x=>x!==c&&readOf(x)!==r));if(Math.random()<.3&&[...c].length===1){const o=others.slice(0,3);return{q:'mcq',p:`Quel kana se lit « ${r} » ?`,a:c,o:shuf([c,...o])}}
@@ -11848,7 +11848,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  /* les habitants du prologue remplacent ceux de l'aventure, dans Kome et ses rizières */
  const ADD=[['pro_tanu','tanu',11,3551],...Object.entries(NPCP).map(([k,q])=>['pro_'+k,k,q[0],q[1]])];
  for(const n of NPCS.world)if(n.y>=3514&&n.y<=3570&&!n.cond)n.cond=()=>!window.PRO;
- for(const[id,k,x,y]of ADD)NPCS.world.push({id,get spr(){return sp(k)},x,y,ev:'pro',dir:0,wander:0,nm:id==='pro_tanu'?TN:NAMES[k],cond:()=>!!window.PRO&&(k!=='merch'||P().l>=KIDX())&&((k!=='kero'&&k!=='bkappa')||duelNow(k))});
+ for(const[id,k,x,y]of ADD)NPCS.world.push({id,get spr(){return sp(k)},x,y,ev:'pro',dir:0,wander:0,nm:id==='pro_tanu'?TN:NAMES[k],cond:()=>!!window.PRO&&(k!=='merch'||true)&&((k!=='kero'&&k!=='bkappa')||duelNow(k))});
  /* on reste à Kome et dans les rizières du sud */
  const oS=window.XSOLID;window.XSOLID=(m,x,y)=>(window.PRO&&m==='world'&&y<=3514)||(oS?oS(m,x,y):false);
  const oI=window.XINT;window.XINT=(m,x,y,p)=>{if(window.PRO&&m==='world'){if(y<=3514)return p||(()=>D.say([T_(TN,"Hé ! Au-delà de la clôture, c'est la grande route. Pas question d'y aller avant de savoir lire. Même les panneaux sont en japonais, figure-toi.")]));
@@ -12247,7 +12247,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const PY0=PP.y0,PYR=PY0+PP.hp,PYE=PY0+PP.hp+PP.hr;
  const inPort=y=>y>=PY0&&y<PYR,inRoute=y=>y>=PYR&&y<PYE,away=y=>y>=PY0;
  const CH4=()=>{const l=L[P().l];return !!l&&l.ch===4};
- const gateOpen=()=>P().l>=KIDX();window.PROGATE=gateOpen;
+ const gateOpen=()=>true;window.PROGATE=gateOpen;
  /* les rangées du port et de la route s'ajoutent sous la carte, seulement pendant le prologue */
  function buildPort(){wrapSeam();const M=MAPS.world;if(M.__port)return;M.__port=1;if(M.rows.length!==PY0)return;
   for(const r of PP.rows)M.rows.push(r);M.h=M.rows.length;const oz=M.zone;M.zone=y=>y>=PYR?1:y>=PY0?17:oz(y);
@@ -12434,8 +12434,8 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const inB=y=>y>=PB0&&y<PBR,inR2=y=>y>=PBR&&y<PBE,ichiba=y=>y>=PB0;
  const Lidx=id=>L.findIndex(x=>x.id===id);
  const CH57=()=>{const l=L[P().l];return !!l&&l.ch>=5};
- const learned=id=>{const i=Lidx(id),p=P();return p.l>i||(p.l===i&&p.st>0)};
- const ichibaOpen=()=>P().l>=Lidx('kazu1');
+ const learned=id=>{const i=Lidx(id),p=window.PRO6?PRO6():P();return (p.done||[]).includes(id)||(p.l===i&&p.st>0)};
+ const ichibaOpen=()=>true;
  /* une leçon de vocabulaire d'Ichiba : apprendre, l'épreuve du bourg, puis la page à rapporter */
  {const oSt=steps;steps=l=>l&&l.voc&&l.ch>=5?['learn','game','mission'].concat(l.duel?['duel']:[],['done']):oSt(l)}
  const migr=()=>{try{const p=P();if(p.v5)return;const l=L[p.l];if(l&&l.voc&&l.ch>=5&&p.st>=1)p.st++;p.v5=1;save()}catch(e){}};
@@ -12627,7 +12627,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  {const oG=GAME_OF;GAME_OF=li=>{const l=L[li];if(l&&l.ch>=5&&IG[l.id])return Object.assign({k:IG[l.id]},GI[IG[l.id]]);return oG(li)}}
  /* ===== les révisions : le carnet des kana et le carnet des mots (tableau d'Ichiba, du port, et panneau des rizières) ===== */
  const KMW=()=>S.pvm||(S.pvm={});
- const vocDone=()=>{const p=P();return L.filter((l,i)=>l.voc&&(i<p.l||(i===p.l&&p.st>0)))};
+ const vocDone=()=>{const p=window.PRO6?PRO6():P();return L.filter((l,i)=>l.voc&&((p.done||[]).includes(l.id)||(i===p.l&&p.st>0)))};
  async function revMots(){const its=vocDone().flatMap(l=>l.items.map(it=>({it,l}))),who='Carnet des mots';
   if(its.length<6)return D.say({n:who,t:"Le carnet des mots est encore vide. Il se remplit avec les leçons de vocabulaire de Maître Tanuki."});
   const st=KMW(),bad=o=>{const s=st[o.it[0]];return !!s&&(s.bad||s.ok/s.n<.75)},sc=o=>{const s=st[o.it[0]];if(!s)return 1.5;return (s.bad?3:0)+(1-s.ok/Math.max(1,s.n))*2+Math.min(2,(Date.now()-s.t)/864e5)};
@@ -12738,6 +12738,151 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
 
  /* ---- 6. tout se branche au lancement du prologue ---- */
  {const oPS=window.PROSTART;window.PROSTART=async function(){const r=await oPS.apply(this,arguments);try{wrapWild59();wrapStat();showObj()}catch(e){console.error(e)}return r}}
+
+ /* ===== v361 : les trois bourgs ouverts dès le début, chaque bourg a ses leçons (on choisit la suivante),
+    et une histoire : la bande d'amis du Grand Concours des Lettres, face aux enfants de Kurogane, l'envoyé de Tetsu ===== */
+ const REN='Ren',MIO='Mio',KIN='Kinji',KNA='Kana',KUR='Kurogane';
+ Object.assign(NAMES,{ren:REN,mio:MIO,kinji:KIN,kana:KNA});
+ for(const[n,s]of[[REN,'gakusei'],[MIO,'shodo'],[KIN,'byoshin'],[KNA,'kanaria']])if(IM['PX_'+s])PORT[n]='PX_'+s;
+ const TITLE={h_a:'les voyelles あいうえお',h_ka:'la ligne かきくけこ',h_sa:'la ligne さしすせそ',h_ta:'la ligne たちつてと',h_na:'la ligne なにぬねの',h_ha:'la ligne はひふへほ',h_ma:'la ligne まみむめも',h_ya:'les lignes や et ら',h_wa:'わ, を et ん',
+  dak:'les sons qui changent (が, ざ, ば…)',small:'les petits ゃ ゅ ょ',k_a:'les katakana アイウエオ',k_ka:'les katakana カキクケコ',k_sa:'les katakana サシスセソ',k_ta:'les katakana タチツテト',k_na:'les katakana ナニヌネノ',
+  k_ha:'les katakana ハヒフヘホ',k_ma:'les katakana マミムメモ',k_ya:'les katakana ヤ et ラ',k_wa:'ワ, ヲ et ン',kdak:'les katakana à points (ガ, パ…)',long:'le trait long ー'};
+ const titleOf=l=>TITLE[l.id]||(l.t?l.t.charAt(0).toLowerCase()+l.t.slice(1):l.id);
+ const town=i=>L[i].ch<=3?'kome':L[i].ch===4?'port':'ichiba';
+ const TRK={kome:[],port:[],ichiba:[]};L.forEach((l,i)=>TRK[town(i)].push(i));
+ const PRE={k_a:['h_a'],k_ka:['h_ka'],k_sa:['h_sa'],k_ta:['h_ta'],k_na:['h_na'],k_ha:['h_ha'],k_ma:['h_ma'],k_ya:['h_ya'],k_wa:['h_wa'],kdak:['dak'],long:['nagai'],
+  kazu1:['small'],kazu2:['kazu1'],en:['kazu2'],kazoku:['nagai'],jiko:['namae','kazu1'],shitsumon:['jiko'],kanji:['kazu2']};
+ const req=i=>{const l=L[i],r=(PRE[l.id]||[]).slice(),t=town(i),T=TRK[t],k=T.indexOf(i);if(t!=='ichiba'&&k>0)r.push(L[T[k-1]].id);return[...new Set(r)]};
+ const TOWNW={kome:'à Kome',port:'au port de Minato',ichiba:'à Ichiba'},TOWNN={kome:'Kome',port:'le port',ichiba:'Ichiba'};
+ const SEAL={kome:['米','le sceau du riz, celui de Kome'],port:['港','le sceau du port, celui de Minato'],ichiba:['市','le sceau du marché, celui d\'Ichiba']};
+ /* l'ancienne progression (une leçon après l'autre) devient une liste de leçons finies */
+ const mig6=()=>{const p=P();if(p.v6)return p;p.done=L.slice(0,Math.max(0,Math.min(p.l,L.length))).map(x=>x.id);
+  if(p.l>=L.length||p.st===0)p.l=-1;p.chs=[...new Set(p.done.map(id=>L[Lidx(id)].ch))];if(p.l>=0&&!p.chs.includes(L[p.l].ch))p.chs.push(L[p.l].ch);
+  p.seals=['kome','port','ichiba'].filter(t=>TRK[t].every(i=>p.done.includes(L[i].id)));if(p.done.length)p.pb0=1;p.v6=1;save();return p};
+ window.PRO6=mig6;
+ const isDone=id=>(mig6().done||[]).includes(id);
+ const avail=t=>TRK[t].filter(i=>!isDone(L[i].id)&&req(i).every(isDone));
+ const here=()=>{const y=W.H.y;return y>=PB0?'ichiba':y>=PY0?'port':'kome'};
+ const team=()=>2+(S.fl.pbRen?1:0)+(S.fl.pbMio?1:0);
+ /* les trois Maître Tanuki (Kome, port, Ichiba) sont toujours là : les tanuki connaissent des raccourcis */
+ for(const n of NPCS.world)if(n.id==='pro_tanu')n.cond=()=>!!window.PRO;
+
+ /* ---- les chapitres, réécrits pour un ordre libre ---- */
+ CHT[4]=['第四章','CHAPITRE 4','Le port des étiquettes',[T_(TN,"Bienvenue au port de Minato ! Ici, tout est écrit en katakana : les caisses, les menus, les enseignes."),T_(ME,"Bonjour, bonjour ! Pierre, marchand, venu de très loin. En japonais, mon nom s'écrit ピエール. Ça a l'air pointu, mais c'est très doux."),T_(TN,"Les katakana, ce sont les mêmes sons que les hiragana, dans une écriture anguleuse. Chaque ligne apprise à Kome a sa jumelle ici.")]];
+ CHT[5]=['第五章','CHAPITRE 5','La fête de la moisson',["Ichiba prépare la fête de la moisson. Sur la place, une grande affiche annonce le Grand Concours des Lettres.",T_(ME,"Il paraît qu'au nord, un seigneur achète des mots. Il paie en or. Personne ne sait ce qu'il en fait."),T_(TN,"(il laisse tomber son pinceau) … Des rumeurs. Comptons plutôt les sacs de riz. À Ichiba, il y en a des montagnes.")]];
+ CHT[6]=['第六章','CHAPITRE 6','Parler de soi',["Le Concours approche. Chaque équipe devra se présenter devant tout le bourg.",T_(KE,"(derrière une botte de paille) Moi aussi, je veux concourir ! J'ai demandé. Le tanuki a dit non. Alors je viendrai quand même."),T_(TN,"Il faut savoir parler de soi, de sa famille, et poser des questions. Et supporter une grenouille de trop.")]];
+ CHT[7]=['第七章','CHAPITRE 7','Le kanji interdit',["Le soir, à l'auberge d'Ichiba, Maître Tanuki ouvre son vieux livre à une page que tu n'as jamais vue.",T_(TN,"Les kana sont des sons. Mais il existe une autre écriture : les kanji. Des idées dessinées. Une seule leçon, ce soir. Après, il te faudra un vrai maître de tracé. Le vieux Bokusai, par exemple.")]];
+
+ /* ---- les scènes de l'histoire ---- */
+ const intro=async()=>{const p=mig6();if(p.pb0)return;p.pb0=1;save();
+  await D.say([T_(HA,"Kaito ! Tu as vu l'affiche ? À la fête de la moisson, à Ichiba, il y a le Grand Concours des Lettres ! Le prix, c'est le Pinceau d'or."),
+   T_(TN,"Une équipe de quatre enfants. Et pour s'inscrire, trois sceaux : celui de Kome, celui du port de Minato et celui d'Ichiba."),
+   T_(TN,"Chaque sceau se gagne en finissant les leçons de son bourg. Ici, les kana. Au port, les katakana. À Ichiba, les nombres, la famille et les premiers kanji."),
+   T_(HA,"Toi et moi, ça fait deux. Il nous faut encore deux équipiers…"),
+   T_(TN,"Va où tu veux, dans l'ordre que tu veux. La porte du nord mène au port, le sentier du nord-est des rizières mène à Ichiba. Je connais des raccourcis : je serai là-bas avant toi."),
+   T_(TN,"Une seule règle : on ne court pas avant de savoir marcher. Certaines leçons en demandent d'autres avant.")])};
+ const spawnAt=(spr,x,y,dir)=>{try{return W.spawn({npc:1,spr,x,y,dir:dir||0})}catch(e){return null}};
+ const unspawn=o=>{try{if(o)W.remove(o)}catch(e){}};
+ const rivals=async()=>{if(S.fl.pbRiv)return;S.fl.pbRiv=1;save();const H=W.H;
+  await D.say([T_(KIN,"Tiens, un petit paysan de Kome. Toi aussi, tu veux le Pinceau d'or ? Il est déjà à nous."),T_(KNA,"(un casque de mineuse sur la tête) Notre équipe a un parrain, nous. Un vrai. Il vient du nord.")]);
+  const ku=spawnAt('ashigaru',H.x+2,H.y,3);if(ku&&W.emote)try{await W.emote(ku)}catch(e){}
+  await D.say([T_(KUR,"(une armure noire qui crache de la vapeur) Le seigneur Tetsu aime les mots. Il les achète. Il les garde. Tous."),
+   T_(KUR,"Les mojimushi que tu poursuis… Qui crois-tu qui les a réveillés ? Chaque page qu'ils mangent finit dans ma boîte."),
+   T_(KA,"Alors c'est vous qui abîmez le livre de Maître Tanuki !"),
+   T_(KUR,"Abîmer ? Je ramasse. Gagnez vos petits sceaux, enfants. Le jour du Concours, le livre changera de propriétaire."),
+   "Kurogane disparaît dans un nuage de vapeur. Kinji ricane. Kana regarde ses chaussures."]);unspawn(ku)};
+ const sealScene=async t=>{const p=mig6();if((p.seals||[]).includes(t))return;(p.seals=p.seals||[]).push(t);save();sfx('item');
+  const by={kome:[HA,"Le sceau de Kome ! Je le savais. On est les meilleurs de la vallée. Enfin, de Kome."],port:[S.fl.pbRen?REN:HA,S.fl.pbRen?"Le sceau du port ! Mon père va le faire encadrer. Sur le bateau.":"Le sceau du port ! Il paraît qu'un garçon, sur le quai, lit toutes les caisses en katakana. Il nous faut un équipier comme lui."],ichiba:[S.fl.pbMio?MIO:HA,S.fl.pbMio?"Le sceau du marché ! Ça vaut au moins… さんびゃく円. Non : c'est inestimable.":"Le sceau du marché ! On dit qu'une fille, sur la place, compte plus vite qu'un boulier. Elle ferait une sacrée équipière."]}[t];
+  try{if(typeof ActCard!=='undefined')await ActCard.show(SEAL[t][0],'UN SCEAU DE PLUS',SEAL[t][1].charAt(0).toUpperCase()+SEAL[t][1].slice(1))}catch(e){}
+  const n=p.seals.length,lines=[`Maître Tanuki appose ${SEAL[t][1]} sur ta carte du Concours. (${n} / 3)`,T_(by[0],by[1])];
+  if(n===2)lines.push("Au loin, au-dessus des toits, un petit nuage de vapeur noire. Quelqu'un surveille vos progrès.",T_(TN,"(il serre son vieux livre contre lui) … Continuons."));
+  if(n===3)lines.push(T_(TN,"Trois sceaux ! L'équipe peut s'inscrire. Le Grand Concours a lieu sur la place d'Ichiba."));
+  await D.say(lines)};
+ /* ---- les nouveaux personnages ---- */
+ NPCS.world.push({id:'pro_ren',spr:'gakusei',x:56,y:3592,ev:'pro',dir:0,wander:0,nm:REN,cond:()=>!!window.PRO},
+  {id:'pro_mio',spr:'shodo',x:36,y:3690,ev:'pro',dir:0,wander:0,nm:MIO,cond:()=>!!window.PRO},
+  {id:'pro_kinji',spr:'byoshin',x:64,y:3600,ev:'pro',dir:0,wander:0,nm:KIN,cond:()=>!!window.PRO&&!S.fl.proContest},
+  {id:'pro_kana',spr:'kanaria',x:48,y:3694,ev:'pro',dir:0,wander:0,nm:KNA,cond:()=>!!window.PRO&&!S.fl.proContest});
+ const IDLE2={ren:["Tu vois ce bateau ? Sur la coque, c'est écrit マル. « Rond ». C'est un bateau rond. Enfin, je crois.","Quand je serai capitaine, j'écrirai le nom de mon bateau en katakana. Tout le monde saura le lire. Sauf les mouettes."],
+  mio:["Quatre dango à さんじゅう円 pièce… ひゃくにじゅう円 ! Je ne me trompe jamais. Presque jamais.","Mon père dit que je compte trop vite. Moi, je dis qu'il paie trop lentement."],
+  kinji:["Kurogane dit que les mots, c'est comme l'or : il faut les garder pour soi. Il a raison. Il a toujours raison.","Tu cherches encore tes sceaux ? Moi, mon parrain m'en offrira dix."],
+  kana:["Je viens des mines du nord. Là-bas, on ne lit pas : on creuse. Kurogane a dit qu'il m'apprendrait. Il ne l'a pas encore fait.","Kurogane fait peur. Mais il paie les dango. … Ne le répète pas."]};
+ {const oSP=STORY.pro;STORY.pro=async e=>{const k=e.id.slice(4);if(!['ren','mio','kinji','kana'].includes(k))return oSP(e);W.faceTo&&W.faceTo(e,W.H);
+   if(k==='ren'&&!S.fl.pbRen){S.fl.pbRen=1;save();return D.say([T_(REN,"Euh… bonjour. Tu lis les étiquettes, toi aussi ? ミルク, バター, ロープ… J'ai appris tout seul, en regardant les caisses."),T_(KA,"Tu veux faire équipe avec nous pour le Grand Concours ? Il nous faut quatre enfants."),T_(REN,"Moi ? Dans une équipe ? … D'accord ! Mais c'est moi qui m'occupe des katakana. Et des bateaux. Surtout des bateaux."),`Ren rejoint l'équipe ! (${team()} / 4)`])}
+   if(k==='mio'&&!S.fl.pbMio){S.fl.pbMio=1;save();return D.say([T_(MIO,"Trois sacs à ろっぴゃく円, deux à さんびゃく… Ça fait… voilà ! Tu as vu ? Je compte plus vite que le boulier de mon père."),T_(KA,"On cherche une équipière pour le Grand Concours !"),T_(MIO,"Le Concours ? J'y viens tous les ans… pour regarder. Cette année, je joue ! Les nombres, c'est moi."),`Mio rejoint l'équipe ! (${team()} / 4)`])}
+   if((k==='kinji'||k==='kana')&&!S.fl.pbRiv)return rivals();
+   return D.say(T_(NAMES[k],pick(IDLE2[k])))}}
+
+ /* ---- Maître Tanuki : on choisit la leçon suivante parmi celles du bourg ---- */
+ const startLesson=async(p,l)=>{if(!(p.chs||[]).includes(l.ch)){(p.chs=p.chs||[]).push(l.ch);save();await chapter(l.ch)}
+  if((p.done||[]).length)await review();
+  await D.say(l.talk.map(x=>typeof x==='string'?T_(TN,x):x));
+  if(l.voc){const ok=await vocLearn(l);if(!ok)return;p.st=1;save();return D.say([T_(TN,steps(l)[1]==='game'?G_TALK[GAME_OF(p.l).k]:`Va voir ${NAMES[l.npc]} : ${l.ask}`)])}
+  const ok=l.row?await traceRow(l):await quizSounds(l);if(!ok)return D.say(T_(TN,"On reprendra quand tu veux. Je ne bouge pas. Je ne bouge jamais, d'ailleurs."));
+  p.st=1;p.caught=0;save();spawn();
+  await D.say([T_(TN,"Oh non ! En refermant le livre, j'ai réveillé des mojimushi, les petits insectes qui mangent les lettres. Chacun s'est envolé avec un kana sur le dos !"),T_(TN,l.ch===4?"Ils se cachent sur le quai et dans la grand-rue. Attrapes-en six.":"Ils se cachent dans les rizières. Attrapes-en six. Pour en attraper un, approche-toi et lis son kana avant qu'il ne file.")])};
+ const nextHint=()=>{const o=[];for(const t of['kome','port','ichiba']){const a=avail(t);if(a.length)o.push(`${TOWNN[t]} : ${titleOf(L[a[0]])}`)}return o};
+ const missing=t=>{const i=TRK[t].find(i=>!isDone(L[i].id));if(i===undefined)return null;return req(i).filter(id=>!isDone(id)).map(id=>{const j=Lidx(id);return `${titleOf(L[j])} (${TOWNW[town(j)]})`})};
+ tanu=async function(){const p=mig6(),t=here();
+  if((p.done||[]).length>=L.length){if(S.fl.proContest){if(!S.fl.proEnd)return finale();if(await D.ask({n:TN,t:"Tu as fini l'école. Tu veux rentrer ?"},['Revenir à l\'écran titre','Rester ici'])===0)location.reload();return}
+   if(team()<4)return D.say(T_(TN,`Toutes les leçons sont finies ! Mais il faut une équipe de quatre pour le Concours.${S.fl.pbRen?'':' Ren, le garçon du quai, au port, ferait un bon équipier.'}${S.fl.pbMio?'':' Et Mio, la fille qui compte sur la place d\'Ichiba.'}`));
+   if(t!=='ichiba')return D.say(T_(TN,"Toutes les leçons sont finies, et l'équipe est au complet ! Le Grand Concours a lieu sur la place d'Ichiba. Je t'y attends."));
+   return contest()}
+  await intro();
+  let l=p.l>=0?L[p.l]:null;
+  if(l&&town(p.l)!==t){if(p.st===0){p.l=-1;l=null;save()}
+   else{const c=await D.ask({n:TN,t:`Ta leçon sur ${titleOf(l)} n'est pas finie : elle continue ${TOWNW[town(p.l)]}.`},['D\'accord, j\'y retourne','Laisser cette leçon de côté','Plus tard']);if(c!==1)return;p.l=-1;p.st=0;p.caught=0;delete p.hw;save();l=null;BUGS=[]}}
+  if(l){const st=steps(l)[p.st];
+   if(st==='hunt')return D.say(T_(TN,`Les mojimushi se cachent ${l.ch===4?'sur le quai et dans la grand-rue':'dans les rizières'}. Il en reste ${Math.max(0,6-(p.caught||0))}.`));
+   if(st==='game'){const g=GAME_OF(p.l);return D.say(T_(TN,G_TALK[g.k]))}
+   if(st==='mission')return D.say(T_(TN,`Va voir ${NAMES[l.npc]} : ${l.ask}`));
+   if(st==='duel')return D.say(T_(TN,`${DU[l.duel].who===KP?'Le Grand Kappa a la dernière page.':'Kerotarō t\'attend, avec son casque.'} ${objective()}`));
+   if(st==='done'){p.done.push(l.id);p.l=-1;p.st=0;p.caught=0;delete p.hw;save();sfx('item');
+    await D.say([T_(TN,"Bravo ! Une page de plus dans mon livre."),{jp:['よく','できました','！'],fr:'Bien joué !',x:'よくできました = c\'est bien fait'}]);UI.stat();
+    if(TRK[t].every(i=>isDone(L[i].id)))await sealScene(t);
+    if(p.done.length>=L.length)return D.say(T_(TN,team()<4?"Tu as fini toutes les leçons ! Il ne manque plus que l'équipe au complet pour le Concours.":"Tu as fini toutes les leçons ! Rendez-vous sur la place d'Ichiba pour le Grand Concours."));
+    const h=nextHint();return D.say(T_(TN,h.length?`Leçons possibles maintenant : ${h.join(' · ')}.`:"Repose-toi un peu."))}
+   const c=await D.ask({n:TN,t:`On continue ${titleOf(l)} ?`},['Commencer la leçon','Choisir une autre leçon','Plus tard']);if(c===2)return;
+   if(c===0){if(p.st===0)return startLesson(p,l);return}
+   p.l=-1;p.st=0;save();l=null}
+  const av=avail(t);
+  if(!av.length){const m=missing(t);if(m===null)return D.say(T_(TN,`Tu as fini toutes les leçons ${TOWNW[t]} ! ${nextHint().length?'Il en reste ailleurs : '+nextHint().join(' · ')+'.':''}`));
+   return D.say(T_(TN,`Les leçons ${TOWNW[t]} demandent d'abord : ${m.join(', ')}.${nextHint().length?' Tu peux déjà faire : '+nextHint().join(' · ')+'.':''}`))}
+  const opts=av.slice(0,3).map(i=>titleOf(L[i]).replace(/^./,c=>c.toUpperCase()));
+  const c=await D.ask({n:TN,t:`${(p.done||[]).length?'Quelle leçon veux-tu suivre':'Prêt pour ta première leçon ? Laquelle'} ${TOWNW[t]} ? (${(p.done||[]).length} / ${L.length} leçons finies)`},opts.concat(['Plus tard','Quitter le prologue']));
+  if(c===opts.length+1){if(await D.ask('Revenir à l\'écran titre ? (ta progression est gardée)',['Oui','Non'])===0)location.reload();return}
+  if(c<0||c>=opts.length)return;
+  p.l=av[c];p.st=0;p.caught=0;delete p.hw;save();UI.stat();return startLesson(p,L[p.l])};
+
+ /* ---- le Grand Concours des Lettres, sur la place d'Ichiba ---- */
+ const contest=async()=>{const H=W.H;
+  if(await D.ask({n:TN,t:"Le Grand Concours des Lettres va commencer. Ton équipe est prête ?"},['C\'est parti !','Pas encore'])!==0)return;
+  const sp=[];try{if(typeof ActCard!=='undefined')await ActCard.show('大会','LE GRAND CONCOURS','Le Pinceau d\'or')}catch(e){}
+  for(const[s,dx,dy,d]of[['hana',-1,1,0],['gakusei',1,1,0],['shodo',2,1,0],['byoshin',-2,-2,1],['kanaria',-1,-2,1]])sp.push(spawnAt(s,H.x+dx,H.y+dy,d));
+  await D.say([T_(TN,"Trois manches, trois questions chacune. Hana pour les kana, Ren pour les katakana, Mio pour les mots. Et Kaito répond à tout."),T_(KIN,"Préparez-vous à perdre. Kurogane nous a entraînés toute la nuit."),T_(KNA,"…Il nous a surtout fait recopier des pages.")]);
+  const kn=known(),H1=kn.filter(c=>HIRA.includes(c)),K1=kn.filter(c=>KATA.includes(c)),VI=L.filter(l=>l.voc&&l.ch>=5).flatMap(l=>l.items||[]);
+  const R=[[HA,'Manche 1 · les kana',()=>kanaQ(pick(H1),H1)],[REN,'Manche 2 · les katakana',()=>kanaQ(pick(K1),K1)],[MIO,'Manche 3 · les mots',()=>VI.length>=4?vqOf(pick(VI),VI,1):kanaQ(pick(H1),H1)]];
+  let ok=0;for(const[who,nm,mk]of R){await D.say([T_(who,pick(["À nous !","On y va, Kaito !","Concentre-toi !"]))]);for(let i=0;i<3;i++){const r=await Ex.run(mk(),{head:`<b>大会 · ${esc(nm)}</b> · `});UI.panel('pad');if(r==='quit'){sp.forEach(unspawn);return}if(r===true)ok++}}
+  if(ok<7){sp.forEach(unspawn);sfx('wrong');return D.say([T_(KIN,`${ok} sur 9 ! Ha ! Le Pinceau d'or est pour nous… pour cette fois.`),T_(TN,"Le jury accepte une revanche. Révise un peu, et reviens me voir. Le concours dure jusqu'au soir.")])}
+  sfx('item');await D.say([T_(TN,`${ok} sur 9 ! L'équipe de Kome remporte le Grand Concours des Lettres !`),T_(HA,"Le Pinceau d'or ! On l'a !"),T_(REN,"Je vais le montrer à tous les bateaux."),T_(MIO,"Il vaut au moins… non. Il n'a pas de prix.")]);
+  const ku=spawnAt('ashigaru',H.x+1,H.y-2,1);
+  await D.say([T_(KUR,"(la vapeur siffle) Bravo, enfants. Vous avez rempli le livre pour moi. Toutes les pages, bien rangées."),"Kurogane tend sa main de fer vers le vieux livre de Maître Tanuki.",
+   T_(TN,"Ce livre appartient aux élèves de Kome. Pas aux seigneurs qui achètent les mots."),T_(KUR,"Le seigneur Tetsu prend ce qu'il veut. Toujours."),
+   T_(KA,"Hana, Ren, Mio ! Tous ensemble : lisez !"),{jp:['あ','い','う','え','お','！'],fr:'Les quatre enfants lisent les voyelles, d\'une seule voix.'},
+   "Les pages s'illuminent. Des dizaines de mojimushi sortent de la boîte de Kurogane et reviennent se poser dans le livre, chacun à sa place.",
+   T_(KUR,"Grr… Les mots se défendent, maintenant ? Le seigneur Tetsu aura ses mots. Tôt ou tard."),"Kurogane s'enfuit dans un nuage de vapeur. Kinji court derrière lui."]);
+  unspawn(ku);await D.say([T_(KNA,"(elle enlève son casque) Je… je ne veux plus le suivre. Je peux apprendre à lire avec vous ?"),T_(TN,"L'école est en plein air. Il y a toujours de la place sur l'herbe."),T_(TN,"Et maintenant… on rentre à Kome. Demain, c'est le jour du diplôme.")]);
+  sp.forEach(unspawn);S.fl.proContest=1;save();return finale()};
+
+ /* ---- l'objectif du moment ---- */
+ {const oO=window.objective;window.objective=function(){try{if(window.PRO){const p=mig6(),n=(p.done||[]).length,sl=(p.seals||[]).length;
+   if(n>=L.length&&!S.fl.proContest)return team()<4?`Trouve tes équipiers pour le Concours : ${S.fl.pbRen?'':'Ren au port '}${S.fl.pbMio?'':'Mio à Ichiba'}`.trim():"Le Grand Concours t'attend : parle à Maître Tanuki sur la place d'Ichiba.";
+   if(p.l<0&&!S.fl.proEnd){const h=nextHint();return `Choisis ta leçon avec Maître Tanuki · ${h.join(' · ')} · sceaux ${sl}/3 · équipe ${team()}/4`}
+   if(p.l>=0&&town(p.l)!==here()&&steps(L[p.l])[p.st]!=='done'){const r=oO?oO.apply(this,arguments):'';return `(${TOWNN[town(p.l)]}) ${r}`}
+   if(p.l>=0&&steps(L[p.l])[p.st]==='done')return `Rapporte la page à Maître Tanuki (${TOWNN[town(p.l)]})`}}catch(e){}return oO?oO.apply(this,arguments):''}}
+ /* la migration se fait dès le lancement */
+ {const oPS=window.PROSTART;window.PROSTART=async function(){const r=await oPS.apply(this,arguments);try{mig6();UI.stat()}catch(e){console.error(e)}return r}}
+ window.__PRO6=()=>{const p=mig6();return{l:p.l,st:p.st,done:p.done,seals:p.seals,av:{kome:avail('kome').map(i=>L[i].id),port:avail('port').map(i=>L[i].id),ichiba:avail('ichiba').map(i=>L[i].id)}}};
 
 })();
 
