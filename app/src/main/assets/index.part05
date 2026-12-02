@@ -12157,6 +12157,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  /* mots de tous les jours, en hiragana, pour la dictée et le shiritori */
  const KW=[['テレビ','télévision'],['バス','bus'],['ゴリラ','gorille'],['ラジオ','radio'],['オレンジ','orange'],['ジュース','jus de fruits'],['スプーン','cuillère'],['ナイフ','couteau'],['クッキー','biscuit'],['キウイ','kiwi'],['イルカ','dauphin'],['カメラ','appareil photo'],['ラーメン','ramen'],['メロン','melon'],['ノート','cahier'],['トマト','tomate'],['トイレ','toilettes'],['レモン','citron'],['ペン','stylo'],['パン','pain'],['ピアノ','piano'],['ホテル','hôtel'],['ケーキ','gâteau'],['チーズ','fromage'],['シャツ','chemise'],['アイス','glace'],['スキー','ski'],['ゲーム','jeu vidéo'],['コーヒー','café'],['タクシー','taxi'],['ミルク','lait'],['ベッド','lit'],['ドア','porte'],['アニメ','dessin animé'],['メモ','note, mémo'],['ネクタイ','cravate'],['イス','chaise'],['スイカ','pastèque'],['カレー','curry'],['レストラン','restaurant']];
  const SHW0=[['あめ','pluie'],['めがね','lunettes'],['ねこ','chat'],['こえ','voix'],['えき','gare'],['きつね','renard'],['ねずみ','souris'],['みみ','oreille'],['みず','eau'],['すいか','pastèque'],['かさ','parapluie'],['さる','singe'],['るす','absent de chez soi'],['すし','sushi'],['しま','île'],['まど','fenêtre'],['どうぐ','outil'],['ぐんて','gants de travail'],['てがみ','lettre'],['みち','chemin'],['ちず','carte'],['ずぼん','pantalon'],['とり','oiseau'],['りんご','pomme'],['ごはん','riz, repas'],['いぬ','chien'],['ぬいぐるみ','peluche'],['うみ','mer'],['くつ','chaussure'],['つくえ','bureau'],['えんぴつ','crayon'],['つき','lune'],['きく','écouter'],['くち','bouche'],['ちかてつ','métro'],['なつ','été'],['つる','grue (oiseau)'],['るり','bleu lapis'],['りす','écureuil'],['すずめ','moineau'],['かお','visage'],['おかし','gâteau, friandise'],['しお','sel'],['おにぎり','boulette de riz'],['りか','sciences'],['かめ','tortue'],['めだか','petit poisson de rizière'],['やま','montagne'],['まち','ville'],['ちち','père'],['たまご','œuf'],['ごみ','déchets'],['みかん','mandarine'],['はな','fleur, nez'],['なす','aubergine'],['いえ','maison'],['えほん','livre d\'images'],['あさ','matin'],['さかな','poisson'],['なまえ','nom'],['えいが','film'],['がっこう','école'],['うし','vache'],['しか','cerf'],['こども','enfant'],['もも','pêche (fruit)'],['もり','forêt'],['すき','aimer'],['きもの','kimono'],['のり','algue nori'],['ふね','bateau'],['ねつ','fièvre'],['つばめ','hirondelle'],['はし','baguettes, pont'],['しろ','blanc, château'],['ろうそく','bougie'],['くも','nuage, araignée'],['もち','mochi'],['ちょう','papillon'],['うさぎ','lapin'],['ぎんこう','banque'],['うた','chanson'],['たぬき','tanuki'],['きって','timbre'],['てんき','temps (météo)'],['きのこ','champignon'],['こま','toupie'],['まくら','oreiller'],['らいねん','l\'an prochain'],['かぜ','vent, rhume'],['ぜんぶ','tout'],['ぶた','cochon'],['たけ','bambou'],['けむり','fumée'],['りゅう','dragon'],['うどん','udon']];
+ SHW0.push(['あおい','bleu'],['いく','aller'],['かく','écrire'],['いか','calmar'],['こい','carpe koï'],['ここ','ici'],['かき','kaki (fruit)'],['おか','colline'],['きかい','machine'],['くうき','air'],['こけ','mousse (plante)'],['おおきい','grand'],['あう','rencontrer'],['いう','dire']);
  const SHW=SHW0.concat(KW,allW.filter(w=>!SHW0.some(x=>x[0]===w[0])&&!KW.some(x=>x[0]===w[0])));
  const h2=c=>c&&c.charCodeAt(0)>=0x30A1&&c.charCodeAt(0)<=0x30F6?String.fromCharCode(c.charCodeAt(0)-96):c;
  const last=w=>{let a=[...w];let c=a[a.length-1];if(c==='ー')c=a[a.length-2];c=h2(c);const sm={'ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ'};return sm[c]||c};
@@ -12190,22 +12191,22 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
   MiniUI.close();return{sc,n:N,ok:sc>=6}}
  /* le shiritori : le mot suivant commence par le dernier kana du précédent ; un mot en ん fait perdre */
  function shiriW(pool){return SHW.filter(w=>[...w[0]].every(c=>canUse(c,pool)))}
- function shiriN(pool){const W_=shiriW(pool);return W_.filter(x=>last(x[0])!=='ん'&&W_.some(w=>w[0]!==x[0]&&last(w[0])===first(x[0]))).length}
- async function shiri(pool,td){const W_=shiriW(pool),ans=x=>last(x[0])!=='ん',used=new Set();
-  const nx=w=>W_.filter(x=>first(x[0])===last(w[0])&&x[0]!==w[0]&&!used.has(x[0])&&ans(x));
-  const fresh=()=>shuf(W_.filter(w=>!used.has(w[0])&&ans(w)&&nx(w).length))[0];
-  let cur=fresh();if(!cur)return{sc:0,n:0,ok:false,none:1};used.add(cur[0]);
-  const d=MiniUI.open();mbg(d,'SHIRI');let sc=0,n=0,neu=0;const N=Math.max(1,Math.min(6,shiriN(pool)));
-  for(let i=0;i<N;i++){let good=shuf(nx(cur));
-   if(!good.length){const f=fresh();if(!f)break;cur=f;used.add(f[0]);good=shuf(nx(cur));neu=1}
-   if(!good.length)break;n++;const L0=last(cur[0]);
-   const ok=good[0],trap=shuf(W_.filter(x=>first(x[0])===L0&&last(x[0])==='ん'&&!used.has(x[0])))[0],oth=shuf(W_.filter(x=>first(x[0])!==L0&&x!==ok&&x!==trap)).slice(0,trap?1:2);const o=shuf([ok].concat(trap?[trap]:[],oth));
-   d.innerHTML=`<h3>しりとり · Le shiritori du moine</h3><p class="sub">Choisis le mot qui commence par le dernier kana. Jamais de mot en ん ! Maillon ${i+1} / ${N} · ${sc} réussis</p>${neu?'<p class="sub" style="color:#9ef07a">Plus aucun mot ne suit : le moine lance une nouvelle chaîne.</p>':''}
+ /* la chaîne entière est choisie avant de jouer : chaque maillon a toujours une suite */
+ function shiriPath(pool,cap){const W_=shiriW(pool).filter(w=>last(w[0])!=='ん'),by={};for(const w of W_)(by[first(w[0])]||(by[first(w[0])]=[])).push(w);
+  let best=[],n=0;const used=new Set();
+  const dfs=p=>{if(p.length>best.length)best=p.slice();if(best.length>=cap||++n>40000)return true;for(const x of shuf(by[last(p[p.length-1][0])]||[]))if(!used.has(x[0])){used.add(x[0]);p.push(x);if(dfs(p))return true;p.pop();used.delete(x[0])}return false};
+  for(const w of shuf(W_)){used.clear();used.add(w[0]);if(dfs([w]))break}
+  return best}
+ async function shiri(pool,td){const W_=shiriW(pool),path=shiriPath(pool,7);if(path.length<5)return{sc:0,n:0,ok:false,none:1};
+  const d=MiniUI.open();mbg(d,'SHIRI');let sc=0;const N=path.length-1,used=new Set([path[0][0]]);
+  for(let i=0;i<N;i++){const cur=path[i],ok=path[i+1],L0=last(cur[0]);
+   const trap=shuf(W_.filter(x=>first(x[0])===L0&&last(x[0])==='ん'&&!used.has(x[0])))[0],oth=shuf(W_.filter(x=>first(x[0])!==L0&&x!==ok&&x!==trap&&x[0]!==cur[0])).slice(0,trap?1:2);const o=shuf([ok].concat(trap?[trap]:[],oth));
+   d.innerHTML=`<h3>しりとり · Le shiritori du moine</h3><p class="sub">Choisis le mot qui commence par le dernier kana. Jamais de mot en ん ! Maillon ${i+1} / ${N} · ${sc} réussis</p>
     <div class="big pk">${[...cur[0]].slice(0,-1).join('')}<span style="color:#e0703a">${[...cur[0]].slice(-1)[0]}</span></div><p class="sub">« ${esc(cur[1])} » · dernier kana : ${L0} (${readOf(L0)})</p>
-    <div class="row">${o.map((x,j)=>`<button class="tile" data-i="${j}" style="min-width:120px;display:flex;flex-direction:column;align-items:center"><span class="pk" style="font-size:24px">${x[0]}</span><small style="font-size:11px;opacity:.75">${esc(x[1])}</small></button>`).join('')}</div>`;neu=0;
+    <div class="row">${o.map((x,j)=>`<button class="tile" data-i="${j}" style="min-width:120px;display:flex;flex-direction:column;align-items:center"><span class="pk" style="font-size:24px">${x[0]}</span><small style="font-size:11px;opacity:.75">${esc(x[1])}</small></button>`).join('')}</div>`;
    try{say(cur[0],.85)}catch(e){}const b=await MiniUI.wait(d,'[data-i]');const ch=o[+b.dataset.i];
-   if(ch===ok){sc++;sfx('item');used.add(ok[0]);cur=ok}else{sfx('wrong');const msg=ch===trap?`${ch[0]} finit par ん : au shiritori, c'est perdu ! Il fallait ${ok[0]}.`:`${ch[0]} ne commence pas par ${L0}. Il fallait ${ok[0]}.`;d.querySelector('.row').outerHTML=`<p class="sub" style="color:#f0cf7a">${esc(msg)}</p>`;used.add(ok[0]);cur=ok;await wt(1800)}await wt(200)}
-  MiniUI.close();if(!n)return{sc:0,n:0,ok:false,none:1};return{sc,n,ok:sc>=n-1}}
+   if(ch===ok){sc++;sfx('item')}else{sfx('wrong');const msg=ch===trap?`${ch[0]} finit par ん : au shiritori, c'est perdu ! Il fallait ${ok[0]}.`:`${ch[0]} ne commence pas par ${L0}. Il fallait ${ok[0]}.`;d.querySelector('.row').outerHTML=`<p class="sub" style="color:#f0cf7a">${esc(msg)}</p>`;await wt(1800)}used.add(ok[0]);await wt(200)}
+  MiniUI.close();return{sc,n:N,ok:sc>=N-1}}
  /* les panneaux de Pon : six panneaux dans les rizières, il faut aller lire les bons */
  const SIGNS=[[31,3519],[51,3521],[59,3528],[71,3525],[40,3534],[78,3519]],PON={on:false,k:[],want:[],got:0,cb:null};window.PROPON=PON;
  for(const[x,y]of SIGNS)PROPS.push({k:'X_SIGN0',x,y,w:16,sign:1});
@@ -12223,12 +12224,12 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const CANP={moisson:pool=>new Set(pool.map(rowOf).filter(r=>r&&r.length>1)).size>=2,
   dictee:pool=>SHW.filter(w=>[...w[0]].length>=2&&[...w[0]].length<=6&&[...w[0]].every(c=>canUse(c,pool))).length>=2,
   intrus:pool=>ROWS_H.filter(r=>[...r].every(c=>pool.includes(c))).length+ROWS_K.filter(r=>[...r].every(c=>pool.includes(c))).length>=2,
-  shiri:pool=>shiriN(pool)>=4};
+  shiri:pool=>shiriPath(pool,5).length>=5};
  const NOTYET={moisson:"Le riz n'est pas encore mûr. Pour ranger mes gerbes, il faut connaître au moins deux lignes de kana. Reviens après ta prochaine leçon.",
   dictee:"Les messages d'aujourd'hui sont écrits avec des kana que tu ne connais pas encore. Reviens après ta prochaine leçon, je les garde au chaud.",
   intrus:"Pour trouver l'intrus, il faut connaître au moins deux familles de kana. Reviens après ta prochaine leçon.",
   shiri:"Le shiritori demande beaucoup de kana. Reviens quand tu en connaîtras davantage. La patience est une vertu. La mienne est infinie."};
- window.__PROCAN=k=>CANP[k]?CANP[k](known()):true;
+ window.__PROCAN=k=>CANP[k]?CANP[k](known()):true;window.__PROKN=()=>known();window.__PROSH=pool=>shiriW(pool).map(w=>[w[0],w[1],first(w[0]),last(w[0])]);window.__PROSHP=n=>shiriPath(known(),n||7).map(w=>w[0]);
  /* l'épreuve d'une leçon doit toujours être jouable : sinon on en prend une autre */
  {const oG=GAME_OF;GAME_OF=li=>{const r=oG(li);try{const C=CANP[r.k];if(!C||li!==P().l||C(known()))return r;const alt=['taiko','peche','koi'].find(k=>k!==r.k);return Object.assign({k:alt},GI[alt])}catch(e){return r}}}
  window.__PROGOF=li=>GAME_OF(li).k;
