@@ -5540,7 +5540,7 @@ const Trace=(()=>{
  $('#tHint').onclick=()=>{if(!TR||TR.fin)return;TR.err+=3;okS()};
  $('#tQuit').onclick=()=>{if(TR&&!TR.fin){sfx('back');finish(null)}};
  function run(sp,o){o=o||{};return new Promise(res=>{const aid=o.aid!=null?o.aid:aidOf(sp.k);TR={sp,i:0,err:0,fail:0,aid,pts:[],fx:[],down:false,flash:0,fin:false,res};UI.panel('trace');$('#tQuit').classList.toggle('hidden',o.quit===false);
-  $('#tK').textContent=aid>2?'？':sp.k;$('#tName').textContent=`${sp.name} · ${sp.fr}`;$('#tRead').innerHTML=`くん ${sp.kun} · オン ${sp.on} · ${sp.s.length} traits<br><span style="color:var(--cy)">${AIDN[aid]}</span>`;$('#tMsg').textContent=['Trace chaque trait en partant du point rouge.','Les points indiquent où commence chaque trait.','Seul le départ du trait suivant est indiqué.','Trace le kanji de mémoire, trait par trait.'][aid];prog();size();draw()})}
+  $('#tK').textContent=aid>2?'？':sp.k;$('#tName').textContent=`${sp.name} · ${sp.fr}`;$('#tRead').innerHTML=`${/^[぀-ヿ]$/.test(sp.k)?`se lit « ${sp.name} »`:`くん ${sp.kun} · オン ${sp.on}`} · ${sp.s.length} trait${sp.s.length>1?'s':''}<br><span style="color:var(--cy)">${AIDN[aid]}</span>`;$('#tMsg').textContent=['Trace chaque trait en partant du point rouge.','Les points indiquent où commence chaque trait.','Seul le départ du trait suivant est indiqué.','Trace le kanji de mémoire, trait par trait.'][aid];prog();size();draw()})}
  return{run,size,sim:n=>{if(TR&&!TR.fin){TR.err=n===3?0:n===2?2:5;TR.i=TR.sp.s.length-1;okS()}}}})();
 
 /* ---------- exercices : ord / gap / mcq ---------- */
@@ -14948,7 +14948,7 @@ if(typeof objective==='function'){const _o=objective;objective=function(){return
  {const W_=MM.warps||[];for(let i=W_.length-1;i>=0;i--){const w=W_[i];if(w.to!=='maison')continue;if(!MM.bld.some(q=>inB(q,w.x,w.y)&&!VEG.test(q.im)))W_.splice(i,1)}}
 
  /* ---------- 2. dojo et forge à la même taille dans tous les bourgs (aux monts des Tengu, au village des mineurs et à la cour de la cloche ils étaient plus petits) ---------- */
- {const NP=(window.NPCS&&NPCS.world)||[];
+ {const NP=(typeof NPCS!=='undefined'&&NPCS.world)||[];
   for(const b of MM.bld.slice()){if(!/^X_(DOJO|FORGE)$/.test(b.im))continue;const z=MM.zone(b.y);if(z<19||z>21||b.h>=8)continue;
    const D=b.im==='X_DOJO',W=D?11:9,sc=D?1.75:1.49,cx2=b.x*2+b.w,bot=b.y+b.h,nx=(cx2-W)>>1,ny=bot-8;
    for(const q of MM.bld.slice()){if(q===b||!(q.x<nx+W&&q.x+q.w>nx&&q.y<bot&&q.y+q.h>ny))continue;
@@ -14957,6 +14957,17 @@ if(typeof objective==='function'){const _o=objective;objective=function(){return
    for(let y=ny;y<bot;y++)for(let x=nx;x<nx+W;x++)if('olcbJ'.includes((MM.rows[y]||'')[x]))setC(x,y,'.');
    for(const n of NP)if(n.x>=nx-1&&n.x<=nx+W&&n.y>=ny&&n.y<bot+1){n.y=bot+1}
    Object.assign(b,{x:nx,y:ny,w:W,h:8,sc,ddx:0})}}
+
+ /* ---------- 2b. Kome (village de départ et du prologue) : le dojo prend la taille des autres bourgs à droite de la grand-rue,
+      la forge prend sa place à gauche, la maison de bambou descend au bord du lac ---------- */
+ {const B=k=>MM.bld.find(b=>b.k===k&&b.y===3542),dj=B('dojo'),fg=B('atel'),zb=MM.bld.find(b=>b.im==='X_V_ZB1'&&b.y===3542);
+  if(dj&&fg&&zb&&MM.zone(3546)===0){
+   Object.assign(dj,{x:13,y:3539,w:13,h:8,sc:1.75,see:9});Object.assign(fg,{x:2,y:3542,w:5,h:5,sc:1});Object.assign(zb,{x:14,y:3549,w:5,h:4});
+   for(const w of MM.warps||[]){if(w.to==='dojo'&&w.x===4&&w.y===3546)w.x=19;else if(w.to==='atelier'&&w.x===15&&w.y===3546)w.x=4}
+   try{for(const w of MAPS.dojo.warps)if(w.to==='world'&&w.tx===4&&w.ty===3547)w.tx=19}catch(e){}
+   for(const[x,y]of[[15,3549],[16,3549],[18,3550]])if('ft'.includes(MM.rows[y][x]))setC(x,y,':');
+   for(const n of ((typeof NPCS!=='undefined'&&NPCS.world)||[])){if(n.x===11&&n.y===3542){n.x=12;n.y=3549}else if(n.x===15&&n.y===3551){n.x=19;n.y=3553}}
+   try{const SG=window.PRO63&&PRO63.SG63;if(SG)for(const g of SG){if(g[0]===2&&g[1]===3542&&g[4]==='どうじょう'){g[0]=13;g[1]=3539;g[2]=13;g[3]=8}else if(g[0]===13&&g[1]===3542&&g[4]==='かじや'){g[0]=2}else if(g[0]===20&&g[1]===3542&&g[4]==='やおや'){g[0]=14;g[1]=3549;g[2]=5}}}catch(e){}}}
 
  /* ---------- 3. la fontaine de la place impériale, plus grande ---------- */
  for(const b of MM.bld)if(b.im==='X_PL18'){const cx2=b.x*2+b.w,bot=b.y+b.h;b.w=5;b.x=(cx2-5)>>1;b.h=4;b.y=bot-4;b.sc=1.5}
@@ -15006,7 +15017,7 @@ if(typeof objective==='function'){const _o=objective;objective=function(){return
    for(const q of MM.bld.slice())if(VEG.test(q.im)&&q.x<x+w&&q.x+q.w>x&&q.y<y+h&&q.y+q.h>y)MM.bld.splice(MM.bld.indexOf(q),1);
    for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if('olcbJS'.includes((MM.rows[yy]||'')[xx]))setC(xx,yy,'.');
    const b=Object.assign({k:'h',x,y,w,h,im,flip:0,tint:'',sc:1},o||{});MM.bld.push(b);
-   for(const n of ((window.NPCS&&NPCS.world)||[]))if(n.x>=x&&n.x<x+w&&n.y>=y+h-2&&n.y<y+h)n.y=y+h;return b};
+   for(const n of ((typeof NPCS!=='undefined'&&NPCS.world)||[]))if(n.x>=x&&n.x<x+w&&n.y>=y&&n.y<y+h)n.y=y+h;return b};
   const door=(b)=>{if(b)(MM.warps||[]).push({x:b.x+(b.w>>1),y:b.y+b.h-1,to:'maison',tx:5,ty:7})};
   for(const b of MM.bld)if(b.im==='X_B21_SHRINE'&&MM.zone(b.y)===21){Object.assign(b,{im:'X_V_TQ5',sc:1,w:5,h:4,x:b.x,flip:1})}
   if(MM.zone(106)===21){
@@ -15148,12 +15159,21 @@ html:not(.skin) #mini .kc9{border:3px solid #b8862a;border-image:none;border-rad
    if(q===3){rr=0;g2=X_;bb=C}else{rr=0;g2=C;bb=X_}D[i]=Math.round((rr+m)*255);D[i+1]=Math.round((g2+m)*255);D[i+2]=Math.round((bb+m)*255)}
   g.putImageData(d,0,0);CYC=c;return c};
  /* l'astuce : la première fois qu'on passe près d'un dojo ou d'une forge (pour qui a déjà vu l'astuce de la lanterne rouge) */
- {const oT=STORY.triggers;STORY.triggers=(x,y)=>{if(W.map==='world'&&!window.PRO&&S.fl&&S.fl.intro&&S.fl.lanTip&&!S.fl.lanTip2){const w=(M().warps||[]).find(q=>/^(keiko|atelier|dojo)$/.test(q.to)&&Math.abs(q.x-x)+Math.abs(q.y-y)<=3);
-   if(w)return async()=>{S.fl.lanTip2=1;await D.say([{n:'Astuce',t:'Regarde la lanterne de cette porte : elle est bleu cyan, pas rouge.'},{n:'Astuce',t:'Une lanterne rouge : une maison où l\'on peut entrer. Une lanterne bleu cyan : un lieu de leçon. Au dojo, on apprend et on s\'entraîne ; à la forge, on fabrique avec ce qu\'on a appris.'}]);try{save()}catch(e){}}}return oT(x,y)}}
+ {const oT=STORY.triggers;STORY.triggers=(x,y)=>{if(W.map==='world'&&S.fl&&S.fl.intro&&S.fl.lanTip&&!S.fl.lanTip2){const w=(M().warps||[]).find(q=>/^(keiko|atelier|dojo)$/.test(q.to)&&Math.abs(q.x-x)+Math.abs(q.y-y)<=3);
+   if(w)return async()=>{S.fl.lanTip2=1;if(window.PRO){await D.say([{n:'Astuce',t:'Regarde la lanterne de cette porte : elle est bleu cyan.'},{n:'Astuce',t:'Une lanterne bleu cyan marque un lieu de leçon. Au dojo, on apprend et on s\'entraîne ; à la forge, on fabrique avec ce qu\'on a appris.'},{n:'Astuce',t:'Plus tard, en voyage, une lanterne rouge t\'indiquera une maison où l\'on peut entrer.'}]);try{save()}catch(e){}return}await D.say([{n:'Astuce',t:'Regarde la lanterne de cette porte : elle est bleu cyan, pas rouge.'},{n:'Astuce',t:'Une lanterne rouge : une maison où l\'on peut entrer. Une lanterne bleu cyan : un lieu de leçon. Au dojo, on apprend et on s\'entraîne ; à la forge, on fabrique avec ce qu\'on a appris.'}]);try{save()}catch(e){}}}return oT(x,y)}}
 
  /* ---------- 12. les 9 scènes du prologue s'animent comme les autres (calques découpés dans les images : voir tools/cine371.py) ---------- */
  {const merge=()=>{try{if(window.CA&&CA.CAC&&window.CAC371){Object.assign(CA.CAC,CAC371);return true}}catch(e){}return false};
   if(!merge()&&location.protocol!=='file:')fetch('cac371.txt').then(r=>r.ok?r.json():null).then(j=>{if(j){window.CAC371=j;merge()}}).catch(()=>{})}
+
+ /* ---------- 13. le port du prologue : des barques et une péniche amarrées le long des pontons, qui tanguent ---------- */
+ {const BT=[['X_B17_BOAT',21.4,3569.2,1,0],['X_PZ_BOAT2',15.6,3570.1,1,1],['X_CBOAT',55,3568.6,1.55,0],['X_B17_BOAT',61.8,3566.3,1,1],['X_PZ_BOAT2',69.5,3570.6,1,0],['X_B17_BOAT',73.2,3570.4,1,1]];
+  const oD=window.XDRAW;window.XDRAW=(m,L,g,X,Y,VW,VH)=>{oD&&oD(m,L,g,X,Y,VW,VH);if(m!=='world'||!window.PRO)return;const t=performance.now()/1000,tt=S.fxoff?0:t;
+   for(const[k,x,y,sc,fl]of BT){const im=XI[k];if(!im||!im.width)continue;const w=im.width/3*sc,h=im.height/3*sc,cx=x*T-X,cy=y*T-Y;if(cx+w<-20||cx-w>VW+20||cy+h<-20||cy-h>VH+20)continue;
+    const ph=x*.7,bob=Math.sin(tt*1.5+ph)*1.3,rot=Math.sin(tt*1.1+ph*1.3)*.035;
+    L.push({y:y*T+h/2,f:()=>{g.save();g.translate(Math.round(cx),Math.round(cy+bob));g.rotate(rot);if(fl)g.scale(-1,1);
+     g.globalAlpha=.28;g.fillStyle='#0a2a3a';g.beginPath();g.ellipse(0,h*.38,w*.46,h*.16,0,0,Math.PI*2);g.fill();g.globalAlpha=1;
+     g.drawImage(im,-w/2,-h/2,w,h);g.restore()}})}}}
  window.V369={AN,BASE,learned,strReset};
 })();
 
