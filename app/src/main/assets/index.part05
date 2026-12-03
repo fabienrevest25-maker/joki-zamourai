@@ -11551,7 +11551,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
 /* ================= PROLOGUE : l'école de Maître Tanuki (hiragana et katakana) — facultatif, sauvegarde à part ================= */
 (()=>{const TN=NPN.tanu,HA='Hana',KA='Kaito',ME='Marchand Pierre',KE='Kerotarō',IN='Madame Inaho',KP='Grand Kappa',T_=(n,t)=>({n,t}),J=(n,jp,fr,x)=>({n,jp,fr,x});
  for(const[n,k]of[[KE,'PX_kerotaro'],[IN,'PX_inaho'],[KP,'PX_bkappa']])if(IM[k])PORT[n]=k;
- const rd=c=>romaji([c]);
+ const rd=c=>({'は':'ha','へ':'he','ハ':'ha','ヘ':'he'})[c]||romaji([c]);
  const HIRA=[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'],KATA=[...'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'];
  const DAK=[['が','ga'],['ぎ','gi'],['ぐ','gu'],['ざ','za'],['じ','ji'],['ず','zu'],['だ','da'],['で','de'],['ど','do'],['ば','ba'],['び','bi'],['ぶ','bu'],['ぱ','pa'],['ぴ','pi'],['ぽ','po']];
  const KDAK=[['ガ','ga'],['ギ','gi'],['グ','gu'],['ゲ','ge'],['ゴ','go'],['ザ','za'],['ジ','ji'],['ズ','zu'],['ゼ','ze'],['ゾ','zo'],['ダ','da'],['デ','de'],['ド','do'],['バ','ba'],['ビ','bi'],['ブ','bu'],['ベ','be'],['ボ','bo'],['パ','pa'],['ピ','pi'],['プ','pu'],['ペ','pe'],['ポ','po']];
@@ -11786,8 +11786,8 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const known=()=>{const p=window.PRO6?PRO6():P(),o=[];for(let i=0;i<L.length;i++){const l=L[i];if(!(i===p.l||(p.done||[]).includes(l.id)))continue;if(l.row)o.push(...l.row);if(!l.row&&!l.long)o.push(...ITEMS(l).map(x=>x[0]))}return o};
  const readOf=c=>{const d=DAK.find(x=>x[0]===c)||SMALL.find(x=>x[0]===c)||KDAK.find(x=>x[0]===c)||KSMALL.find(x=>x[0]===c)||LONGW.find(x=>x[0]===c);return d?d[1]:rd(c)};
  /* une question sur un kana : lecture, ou l'inverse (trouver le kana d'après le son) */
- const kanaQ=(c,pool)=>{const r=readOf(c),others=shuf(pool.filter(x=>x!==c&&readOf(x)!==r));if(Math.random()<.3&&[...c].length===1){const o=others.slice(0,3);return{q:'mcq',p:`Quel kana se lit « ${r} » ?`,a:c,o:shuf([c,...o])}}
-  return{q:'mcq',p:'Comment se lit ceci ?',big:c,a:r,o:shuf([r,...others.slice(0,3).map(readOf)])}};
+ const kanaQ=(c,pool)=>{const r=readOf(c),sm=(window.SIM74&&Math.random()<.75?SIM74(c):[]).filter(x=>x!==c&&readOf(x)!==r).slice(0,2),others=sm.concat(shuf(pool.filter(x=>x!==c&&readOf(x)!==r&&!sm.includes(x)))),why=sm.length&&window.TIP74?TIP74(c):'';if(Math.random()<.3&&[...c].length===1){const o=others.slice(0,3);return{q:'mcq',p:`Quel kana se lit « ${r} » ?`,a:c,o:shuf([c,...o]),why}}
+  return{q:'mcq',p:'Comment se lit ceci ?',big:c,a:r,o:shuf([r,...others.slice(0,3).map(readOf)]),why}};
  window.PROK={known,readOf,kanaQ,kat:c=>KATA.includes(c)||KDAK.some(x=>x[0]===c)||KSMALL.some(x=>x[0]===c),words:()=>allW};
  const wordQ=([w,fr])=>({q:'mcq',p:'Que veut dire ce mot ?',big:w,a:fr,o:shuf([fr,...shuf(allW.filter(x=>x[1]!==fr)).slice(0,3).map(x=>x[1])])});
  async function traceRow(l){const chars=[...l.row];
@@ -12893,7 +12893,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
    T_(KA,"Hana, Ren, Mio ! Tous ensemble : lisez !"),{jp:['あ','い','う','え','お','！'],fr:'Les quatre enfants lisent les voyelles, d\'une seule voix.'},
    "Les pages s'illuminent. Des dizaines de mojimushi sortent de la boîte de Kurogane et reviennent se poser dans le livre, chacun à sa place.",
    T_(KUR,"Grr… Les mots se défendent, maintenant ? Le seigneur Tetsu aura ses mots. Tôt ou tard."),"Kurogane s'enfuit dans un nuage de vapeur. Kinji court derrière lui."]);
-  unspawn(ku);await D.say([T_(KNA,"(elle enlève son casque) Je… je ne veux plus le suivre. Je peux apprendre à lire avec vous ?"),T_(TN,"L'école est en plein air. Il y a toujours de la place sur l'herbe."),T_(TN,"Et maintenant… on rentre à Kome. Demain, c'est le jour du diplôme.")]);
+  unspawn(ku);await D.say([...((window.KANARC&&KANARC()>=3)?[T_(KNA,"(elle enlève son casque) Tu te rappelles ? ぬ et め. シ et ツ. Tu me les as appris en cachette, derrière les meules de riz."),T_(KA,"Tu les as tous lus sans te tromper, tout à l'heure."),T_(KNA,"Grâce à toi. Je… je ne veux plus suivre Kurogane. Je peux apprendre à lire avec vous ?")]:[T_(KNA,"(elle enlève son casque) Je… je ne veux plus le suivre. Je peux apprendre à lire avec vous ?")]),T_(TN,"L'école est en plein air. Il y a toujours de la place sur l'herbe."),T_(TN,"Et maintenant… on rentre à Kome. Demain, c'est le jour du diplôme.")]);
   sp.forEach(unspawn);S.fl.proContest=1;save();return finale()};
 
  /* ---- l'objectif du moment ---- */
@@ -13168,7 +13168,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  #mini.c63 .btn.go{background:#f0cf7a;color:#1c2038}#mini.c63 .ft{display:flex;gap:6px;margin-top:8px}#mini.c63 .ft .btn{flex:1}#mini.c63 .nt{font-size:12px;color:#aab2cc;text-align:center;margin:2px 0}</style>`;
  const STN={learn:'le cours',hunt:'les mojimushi',game:"l'épreuve",mission:'la page',duel:'le duel',done:'rapporter la page'};
  const TOWNJ={kome:['米','Kome · les hiragana'],port:['港','Minato · les katakana'],ichiba:['市','Ichiba · les nombres et les mots']};
- const tabs=t=>`<div class="tb">${[['map','地図','Leçons'],['kana','かな','Kana'],['jn','日記','Journal'],['tr','宝','Trésors'],['day','日','Jour']].map(([k,j,f])=>`<button data-t="${k}" class="${k===t?'on':''}"><b>${j}</b>${f}</button>`).join('')}</div>`;
+ const tabs=t=>`<div class="tb">${[['map','地図','Leçons'],['kana','かな','Kana'],['jn','日記','Journal'],['tr','宝','Trésors'],['obj','物','Objets'],['day','日','Jour']].map(([k,j,f])=>`<button data-t="${k}" class="${k===t?'on':''}"><b>${j}</b>${f}</button>`).join('')}</div>`;
  const pMap=()=>{const p=mig6(),n=(p.done||[]).length,sl=p.seals||[];const h=nextHint();
   let o=`<h3>地図 · La carte des leçons</h3><p class="sub">${n} / ${L.length} leçons finies · sceaux ${sl.length} / 3 · équipe ${team()} / 4</p>`+(h.length?`<p class="nt">Possibles maintenant : ${esc(h.join(' · '))}</p>`:'');
   for(const t of['kome','port','ichiba']){const T=TRK[t],dn=T.filter(i=>isDone(L[i].id)).length;o+=`<h4><span>${TOWNJ[t][0]} ${TOWNJ[t][1]}</span><small>${sl.includes(t)?'sceau obtenu ✓':`${dn} / ${T.length}`}</small></h4>`;
@@ -13200,7 +13200,7 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
   o+=`<h4><span>🎚 ${esc(MODEN[m][0])}</span></h4><p class="nt">${esc(MODEN[m][1])} Le rythme s'ajuste tout seul selon tes dix dernières réponses (sauf au Grand Concours).</p>`;return o};
  const carnet=async(t0)=>{let t=t0||'map',sub='';const d=MiniUI.open();d.classList.add('c63');sfx('sel');
   const out=a=>{d.classList.remove('c63');MiniUI.close();return a};
-  try{for(;;){const y=d.scrollTop;d.innerHTML=`${CSS63}<div class="pg">${tabs(t)}${t==='map'?pMap():t==='kana'?pKana(sub):t==='jn'?pJn():t==='tr'?pTr(sub):pDay()}
+  try{for(;;){const y=d.scrollTop;d.innerHTML=`${CSS63}<div class="pg">${tabs(t)}${t==='map'?pMap():t==='kana'?pKana(sub):t==='jn'?pJn():t==='tr'?pTr(sub):t==='obj'?(window.PROOBJ?PROOBJ():''):pDay()}
      <div class="ft"><button class="btn" data-a="opt">⚙ Options du jeu</button><button class="btn" data-a="close">Fermer</button></div></div>`;d.scrollTop=y;
     const b=await MiniUI.wait(d,'[data-t],[data-a]');
     if(b.dataset.t){t=b.dataset.t;sub='';sfx('tap');d.scrollTop=0;continue}const a=b.dataset.a;
@@ -13217,6 +13217,331 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  /* ---- tout se branche au lancement du prologue ---- */
  {const oPS=window.PROSTART;window.PROSTART=async function(){const r=await oPS.apply(this,arguments);try{wrapWild63();V();dqRoll();if(S.fl.pbRiv)V().cd.kurogane=1;UI.stat()}catch(e){console.error(e)}return r}}
  window.PRO63={choose,go,after,warm,lessonDone,jgift,carnet,daily,readJournal,tired,mode,weakRow,canR,need,SG63,SH63,EM63,CD63,dqRoll,V};
+ }
+
+ /* ===== v374 : le prologue s'agrandit — kana jumeaux et voix japonaise, le dōjō et la forge de Kome, trois quêtes et leurs objets,
+    trois obstacles sur les chemins, Kurogane sur la grande route, les leçons secrètes de Kana, le conteur de kamishibai,
+    et deux donjons : le nid des mojimushi (Kome) et la grotte de la mer (Minato) ===== */
+ {
+ const X74=()=>{const p=P();const x=p.x74||(p.x74={});for(const k of['it','q','ob','dj','le'])x[k]=x[k]||{};x.ka=x.ka||0;x.ks=x.ks||0;x.kr=x.kr||0;return x};
+ const has=k=>X74().it[k]===1,give=k=>{X74().it[k]=1},use=k=>{X74().it[k]=2};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const T=16,DIR=[[0,1],[0,-1],[-1,0],[1,0]];
+ const kn=()=>{const k=known();return k.length>=5?k:[...'あいうえお']};
+ const sav=()=>{try{save()}catch(e){}};
+ const respawn=()=>{try{W.refreshZone()}catch(e){}};
+ const GZ=()=>NPN.master,HG=()=>NPN.forg;
+
+ /* ---------- 1. les kana jumeaux (qui se ressemblent) ---------- */
+ const SIMG=[['ぬ','め'],['ね','れ','わ'],['る','ろ'],['さ','ち'],['さ','き'],['い','り'],['は','ほ','ま'],['は','け'],['あ','お'],['た','な'],['し','つ'],['う','ら'],['こ','に'],['く','へ'],
+  ['ソ','ン'],['シ','ツ'],['ク','ケ','タ'],['ウ','ワ','フ'],['コ','ユ','ロ'],['ス','ヌ'],['チ','テ'],['ナ','メ'],['ル','レ'],['ア','マ'],['セ','ヒ']];
+ const TIPS={'ぬめ':"ぬ finit par une petite boucle, め n'en a pas.",'ねれわ':"ね finit par une boucle, れ par une petite queue qui remonte, わ par un ventre arrondi.",
+  'るろ':"る a une petite boucle en bas, ろ n'en a pas.",'さち':"ち ressemble à un 5. さ est son reflet dans un miroir.",'さき':"き, c'est さ avec une barre de plus en haut.",
+  'いり':"い : deux petits traits face à face. り : le trait de droite est long et descend.",'はほま':"は : une barre. ほ : deux barres, et le haut est fermé. ま : deux barres, sans le trait de gauche.",
+  'はけ':"は et け commencent pareil, mais は fait une boucle en bas, け non.",'あお':"あ a une croix en haut. お a un seul trait en haut, et un petit point à droite.",
+  'たな':"た finit par deux petits traits (comme こ). な finit par une boucle.",'しつ':"し descend puis remonte, comme un hameçon. つ est couché, comme une vague.",
+  'うら':"う : un petit trait couché en haut. ら : le petit trait est penché, et le bas descend plus loin.",'こに':"に, c'est こ avec un trait debout devant.",
+  'くへ':"く est une pointe tournée vers la gauche. へ est un toit, pointe vers le haut.",'ソン':"ソ : les deux traits tombent du haut. ン : le petit trait est à gauche, et le grand trait remonte.",
+  'シツ':"シ : les deux points sont à gauche, le grand trait remonte. ツ : les points sont en haut, le trait descend.",'クケタ':"ク : deux traits. ケ : une barre couchée traverse. タ : comme ク, avec un petit trait dedans.",
+  'ウワフ':"ウ : un petit trait en haut et deux côtés. ワ : sans le trait du haut. フ : un seul côté.",'コユロ':"コ : ouvert à gauche. ユ : la barre du bas dépasse. ロ : fermé, comme une boîte.",
+  'スヌ':"ヌ, c'est ス avec un petit trait en plus au milieu.",'チテ':"チ : le trait du haut est penché. テ : deux traits bien droits en haut.",'ナメ':"ナ : une croix droite, comme un +. メ : une croix penchée, comme un x.",
+  'ルレ':"ル : deux traits. レ : un seul.",'アマ':"ア : un long trait descend au milieu. マ : un petit trait ferme le bas.",'セヒ':"セ : une barre traverse en haut. ヒ : pas de barre qui traverse."};
+ const simOf=c=>{const o=[];for(const g of SIMG)if(g.includes(c))for(const x of g)if(x!==c&&!o.includes(x))o.push(x);return o};
+ const tipOf=c=>SIMG.filter(g=>g.includes(c)).map(g=>TIPS[g.join('')]).filter(Boolean).join(' ');
+ window.SIM74=simOf;window.TIP74=tipOf;
+ /* un exercice sur des jumeaux : groupes donnés, n questions */
+ const twinQ=g=>{const c=pick(g),r=readOf(c),kat=KATA.includes(c),base=kat?KATA:HIRA,fill=shuf(base.filter(x=>!g.includes(x)&&readOf(x)!==r)).slice(0,Math.max(0,4-g.length)),why=TIPS[g.join('')]||tipOf(c);
+  if(Math.random()<.5)return{q:'mcq',p:`Quel kana se lit « ${r} » ?`,a:c,o:shuf(g.concat(fill)),why};
+  return{q:'mcq',p:'Comment se lit ceci ?',big:c,a:r,o:shuf(g.concat(fill).map(readOf)),why}};
+ async function twins(groups,n,head){let ok=0;for(let i=0;i<n;i++){const r=await Ex.run(twinQ(groups[i%groups.length]),{quit:1,head:head||'<b>双子 · Les jumeaux</b> · '});if(r==='quit')break;if(r===true)ok++}UI.panel('pad');return ok}
+ const knownGroups=()=>{const k=new Set(known());return SIMG.filter(g=>g.filter(c=>k.has(c)).length>=2)};
+
+ /* ---------- 2. la voix japonaise : prévenir une fois si l'appareil n'en a pas ---------- */
+ const jaOk=()=>{try{if(window.AndroidTTS)return AndroidTTS.ready?!!AndroidTTS.ready():true;if(!TTS.ok)return false;ttsVoices();return !!TTS.voice}catch(e){return true}};
+ const voiceHelp=()=>D.say([{n:HA,t:"Dis, Kaito… ton appareil n'a pas de voix japonaise. Les kana vont rester muets, et c'est dommage : les entendre aide beaucoup à les retenir."},
+   window.AndroidTTS?"Sur Android : Paramètres › Système › Langues et saisie › Sortie de synthèse vocale › moteur de Google (⚙) › Installer les données vocales › japonais (日本語). Le chemin change un peu selon la marque du téléphone. Relance ensuite le jeu.":
+   "Sur ordinateur : Windows › Paramètres › Heure et langue › Voix › Ajouter des voix › japonais. Mac › Réglages Système › Accessibilité › Contenu énoncé › Voix du système › Gérer les voix › japonais. Sur Android, utilise plutôt l'application du jeu.",
+   "Tu pourras relire ce conseil dans le carnet, onglet « Objets »."]);
+ {const oPS=window.PROSTART;window.PROSTART=async function(){const r=await oPS.apply(this,arguments);try{X74();setTimeout(()=>{try{if(!window.PRO||S.fl.jaw74||jaOk())return;S.fl.jaw74=1;sav();
+   const go=()=>{if(G.scene==='world'&&!G.busy)W.ev(voiceHelp);else setTimeout(go,1500)};go()}catch(e){}},5000)}catch(e){console.error(e)}return r}}
+
+ /* ---------- 3. les objets ---------- */
+ const IT={yasai:['やさい','un panier de légumes','🥬',"Le panier de Natsu, pour sa grand-mère."],himo:['ひも','un cordon rouge','🧶',"Donné par la grand-mère de Natsu. Solide et joli."],
+  rope:['ロープ','une corde','🪢',"Pour Riku, le mousse."],milk:['ミルク','du lait','🥛',"Pour Riku, le mousse."],pan:['フライパン','une poêle à frire','🍳',"Pour Riku, le mousse."],
+  tegami:['てがみ','deux lettres','✉️',"Les lettres du vieux facteur : une pour « ほんや », une pour « りょかん »."],kitte:['きって','un timbre','📮',"Un timbre rare, cadeau du vieux facteur d'Ichiba."],
+  ito:['いと','du fil de mojimushi','🧵',"Un fil doré, plus solide que la soie. Trouvé dans le nid des mojimushi."],kai:['かい','un coquillage nacré','🐚',"Il brille comme la lune. Trouvé dans la grotte de la mer."],
+  ami:['あみ','un filet à mojimushi','🥅',"Fabriqué par Haganē avec le fil de mojimushi : +3 secondes pour attraper un mojimushi."],
+  omamori:['おまもり','une amulette','I_OM_MAMORI',"Fabriquée par Haganē avec le coquillage et le cordon rouge : les yōkai te font moins mal (−25 %)."]};
+ const icon=k=>{const v=IT[k][2];return /^[A-Z]_/.test(v)&&IM[v]?`<img src="${IM[v]}" alt="" style="width:24px;height:24px;object-fit:contain">`:v};
+ window.PROOBJ=()=>{const X=X74(),it=X.it;const own=Object.keys(IT).filter(k=>it[k]);
+  let o=`<h3>物 · Les objets</h3><p class="sub">Ce que tu portes, ce que tu as donné. Haganē, à la forge de Kome, fabrique des outils avec certains matériaux.</p>`;
+  o+=own.length?own.map(k=>`<div class="le ${it[k]===1?'cur':'done'}"><i>${icon(k)}</i><span><b>${IT[k][0]}</b> ${esc(romW(IT[k][0]))} · ${esc(IT[k][1])}${it[k]===2?' (donné / utilisé)':''}</span><small>${esc(IT[k][3])}</small></div>`).join(''):'<p class="nt">Rien pour l\'instant. Parle aux habitants : certains ont besoin d\'aide.</p>';
+  const Q=[[X.q.natsu>=2,X.q.natsu===1,'Le panier de Natsu','Kome · porter les légumes à la maison « いえ »'],[X.q.riku>=2,X.q.riku===1,'Les courses de Riku','Minato · ロープ, ミルク, フライパン'],
+   [X.q.post>=2,X.q.post===1,'Les lettres du facteur','Ichiba · « ほんや » et « りょかん »'],[X.ka>=3,X.ka>0&&X.ka<3,`Les leçons secrètes de Kana (${X.ka} / 3)`,'Kana confond des kana jumeaux'],
+   [X.ks>=3,X.ks>0&&X.ks<3,`Le conteur de kamishibai (${X.ks} / 3)`,'Ichiba, près de la scène'],[!!X.dj.pdA&&!!X.dj.pdA.boss,!!X.dj.pdA,'Le nid des mojimushi','Kome · la porte de pierre au nord du village'],
+   [!!X.dj.pdB&&!!X.dj.pdB.boss,!!X.dj.pdB,'La grotte de la mer','Minato · la barque de Riku, au bout de la jetée est'],[!!X.ob.rock&&!!X.ob.log&&!!X.ob.fog,!!(X.ob.rock||X.ob.log||X.ob.fog),'Les obstacles des chemins','éboulement, tronc, panneaux du kitsune']];
+  o+=`<h4><span>Quêtes</span><small>${Q.filter(q=>q[0]).length} / ${Q.length}</small></h4>`+Q.map(q=>`<div class="le ${q[0]?'done':q[1]?'cur':'av'}"><i>${q[0]?'✓':q[1]?'…':'·'}</i><span>${esc(q[2])}</span><small>${esc(q[3])}</small></div>`).join('');
+  o+=`<h4><span>La voix japonaise</span><small>${jaOk()?'présente ✓':'absente'}</small></h4><p class="nt">${window.AndroidTTS?"Android : Paramètres › Système › Langues et saisie › Sortie de synthèse vocale › moteur de Google › Installer les données vocales › japonais.":"Ordinateur : ajoute une voix japonaise dans les réglages de voix du système (Windows : Heure et langue › Voix ; Mac : Accessibilité › Contenu énoncé)."}</p>`;
+  return o};
+ /* le filet : plus de temps contre les mojimushi ; l'amulette : moins de dégâts */
+ {const oR=Ex.run;Ex.run=function(e,o){try{if(window.PRO&&o&&o.timed&&has('ami')&&/Mojimushi|文字虫/.test(o.head||''))o=Object.assign({},o,{timed:o.timed+3000})}catch(x){}return oR.call(this,e,o)}}
+ {const oB=Battle.start;Battle.start=function(def,o){try{if(window.PRO&&def&&has('omamori')&&def.dmg)def=Object.assign({},def,{dmg:Math.max(1,Math.round(def.dmg*.75))})}catch(x){}return oB.call(this,def,o)}}
+
+ /* ---------- 4. les nouveaux habitants ---------- */
+ const NT='Natsu',RK='Riku',FA='Le vieux facteur',KM='Le conteur de kamishibai',GT='Gantetsu le carrier',KK='Le vieux bûcheron',GM='La grand-mère de Natsu';
+ for(const[n,s]of[[NT,'pnj2'],[RK,'kchild'],[FA,'kotoba'],[KM,'daruma'],[GT,'mineur'],[KK,'oyakata']])if(IM['PX_'+s])PORT[n]='PX_'+s;
+ const H74={};
+ const add=(id,spr,x,y,nm,cond,fn)=>{H74[id]=fn;NPCS.world.push({id,spr,x,y,ev:'pro',dir:0,wander:0,nm,cond:()=>{try{return !!window.PRO&&cond()}catch(e){return false}}})};
+ {const oP=STORY.pro;STORY.pro=async e=>{const h=H74[e&&e.id];if(h){W.faceTo&&W.faceTo(e,W.H);return h(e)}return oP(e)}}
+ const sgOf=jp=>((window.PRO63&&PRO63.SG63)||[]).find(s=>s.jp===jp);
+ const inSg=(jp,x,y)=>{const s=sgOf(jp);return !!s&&y>=s.y&&y<s.y+s.h&&x>=s.x&&x<s.x+s.w};
+ const canRd=w=>{try{return PRO63.canR(w)}catch(e){return true}};
+ const unread=ws=>{const k=new Set(known());return [...new Set(ws.join('').replace(/\s/g,'').split('').filter(c=>!k.has(c)&&!'ー'.includes(c)))].join(' ')};
+
+ /* Natsu (Kome) : le panier pour la maison « いえ » */
+ add('pro_x_natsu','pnj2',23,3548,NT,()=>true,async()=>{const X=X74(),q=X.q.natsu||0;
+  if(q===0){if(!canRd('いえ'))return D.say([T_(NT,"Bonjour ! Je suis Natsu, la fille du marchand de légumes. J'ai besoin de quelqu'un qui sait lire les voyelles…"),T_(NT,"Reviens quand Maître Tanuki t'aura appris あいうえお !")]);
+   await D.say([T_(NT,"Bonjour ! Je suis Natsu, la fille du marchand de légumes."),T_(NT,"Ma grand-mère habite la maison marquée « いえ », dans le village. Tu peux lui porter ce panier ?"),J(NT,['おねがい','します','！'],"S'il te plaît !",'おねがいします : formule pour demander un service'),"Tu reçois un panier de légumes : やさい."]);
+   X.q.natsu=1;give('yasai');sfx('item');sav();return}
+  if(q===1)return D.say(T_(NT,"La maison « いえ » : い et え. Cherche l'enseigne, dans le village !"));
+  return D.say([J(NT,['ありがとう','！'],'Merci !'),T_(NT,"Grand-mère m'a dit que tu étais très poli. Elle t'a donné son cordon rouge ? Il porte bonheur, paraît-il.")])});
+ /* Riku (Minato) : trois courses en katakana */
+ const RKS=[['rope','ロープ'],['milk','ミルク'],['pan','フライパン']];
+ add('pro_x_riku','kchild',61,3574,RK,()=>true,async()=>{const X=X74(),q=X.q.riku||0;
+  if(q===0){const ws=RKS.map(r=>r[1]);if(!ws.every(canRd))return D.say([T_(RK,"Salut ! Je suis Riku, le mousse du capitaine. Il m'a donné une liste de courses… en katakana."),T_(RK,`Je ne sais pas encore les lire. Toi non plus ? Il te manque : ${unread(ws)||'quelques katakana'}. Reviens quand tu les connaîtras !`)]);
+   await D.say([T_(RK,"Salut ! Je suis Riku, le mousse. Le capitaine veut trois choses avant la marée :"),{n:RK,jp:['ロープ','、','ミルク','、','フライパン'],fr:'une corde, du lait, une poêle à frire'},T_(RK,"Les boutiques du port ont leur nom sur l'enseigne. Tu me les rapportes ? Dis que c'est pour Riku : c'est sur le compte du capitaine."),T_(RK,"Si tu m'aides, je te montre un endroit secret. On y va en barque.")]);
+   X.q.riku=1;sav();return}
+  if(q===1){const got=RKS.filter(r=>has(r[0]));if(got.length<3)return D.say(T_(RK,`Il me manque encore : ${RKS.filter(r=>!has(r[0])).map(r=>r[1]).join(', ')}.`));
+   for(const r of RKS)use(r[0]);X.q.riku=2;S.gold=(S.gold||0)+30;sfx('lvl');sav();
+   return D.say([T_(RK,"Tout y est ! Le capitaine va être content. Tiens, 30 円."),T_(RK,"Et la surprise : au bout de la jetée est, il y a ma barque. Je t'emmène à la grotte de la Pointe quand tu veux. On dit qu'un crabe samouraï y garde un trésor…")])}
+  return D.say(T_(RK,"Ma barque t'attend au bout de la jetée est. La grotte de la Pointe, c'est par là !"))});
+ /* le vieux facteur (Ichiba) : deux lettres */
+ add('pro_x_post','kotoba',19,3687,FA,()=>true,async()=>{const X=X74(),q=X.q.post||0;
+  if(q===0){const ws=['ほんや','りょかん'];if(!ws.every(canRd))return D.say([T_(FA,"Ah, un jeune homme ! Mes jambes sont trop vieilles pour mes lettres… Mais tu sais lire les adresses, au moins ?"),T_(FA,`Il te manque : ${unread(ws)||'quelques kana'}. Reviens quand tu les connaîtras.`)]);
+   await D.say([T_(FA,"Ah, un jeune homme ! Mes jambes sont trop vieilles pour mes lettres. Deux lettres à porter :"),{n:FA,jp:['ほんや','と','りょかん'],fr:'la librairie et l\'auberge traditionnelle'},T_(FA,"Les adresses sont sur les enseignes. Bonne lecture !"),"Tu reçois deux lettres : てがみ."]);
+   X.q.post=1;give('tegami');X.it.l1=0;X.it.l2=0;sfx('item');sav();return}
+  if(q===1){if(!(X.q.pl1&&X.q.pl2))return D.say(T_(FA,`Il reste à livrer : ${[X.q.pl1?'':'ほんや',X.q.pl2?'':'りょかん'].filter(Boolean).join(' et ')}.`));
+   X.q.post=2;use('tegami');give('kitte');S.gold=(S.gold||0)+50;sfx('lvl');sav();
+   return D.say([J(FA,['ありがとう','ございます','！'],'Merci beaucoup !'),T_(FA,"Tiens, 50 円, et ce timbre. C'est le plus rare de ma collection : il y a une faute dessus. Ne le dis à personne.")])}
+  return D.say(T_(FA,"Les lettres arrivent toujours. Parfois en retard. Comme moi."))});
+ /* livraisons sur les enseignes */
+ {const oI=window.XINT;window.XINT=(m,x,y,p)=>{if(window.PRO&&m==='world'){const X=X74();
+   if(X.q.natsu===1&&inSg('いえ',x,y))return p||(()=>(async()=>{X.q.natsu=2;use('yasai');give('himo');sfx('item');sav();await D.say([J(GM,['ありがとう','！'],'Merci !'),T_(GM,"Les légumes de ma Natsu ! Tu es un gentil garçon. Prends ce cordon rouge : il porte bonheur."),"Tu reçois un cordon rouge : ひも."])})());
+   if(X.q.riku===1)for(const[k,w]of RKS)if(!has(k)&&X.it[k]!==2&&inSg(w,x,y))return p||(()=>(async()=>{give(k);sfx('item');sav();await D.say([{n:'Le marchand',jp:[w],fr:IT[k][1]},`« Pour Riku ? C'est sur le compte du capitaine. » Tu reçois ${IT[k][1]} : ${w}.`])})());
+   if(X.q.post===1){if(!X.q.pl1&&inSg('ほんや',x,y))return p||(()=>(async()=>{X.q.pl1=1;sfx('item');sav();await D.say([J('La libraire',['ありがとう','！'],'Merci !'),"Tu as livré la lettre de la librairie."])})());
+    if(!X.q.pl2&&inSg('りょかん',x,y))return p||(()=>(async()=>{X.q.pl2=1;sfx('item');sav();await D.say([J("L'aubergiste",['ありがとう','ございます'],'Merci beaucoup.'),"Tu as livré la lettre de l'auberge."])})());}}
+  return oI?oI(m,x,y,p):null}}
+
+ /* ---------- 5. le dōjō et la forge de Kome, pendant le prologue ---------- */
+ async function lightning(){const k=new Set(known()),rows=L.filter(l=>l.row&&[...l.row].every(c=>k.has(c)));
+  if(!rows.length)return D.say({n:GZ(),t:"Apprends d'abord une ligne entière avec Maître Tanuki. Ensuite, reviens."});
+  const opts=rows.slice(-3);const i=await D.ask({n:GZ(),t:"Quelle ligne ? Chaque kana : 4 secondes et demie."},opts.map(l=>l.row).concat(['Au hasard']));
+  const row=(i>=0&&i<opts.length?opts[i]:pick(rows)).row,ch=shuf([...row]);let ok=0;const t0=performance.now();
+  for(const c of ch){const pool=[...row].concat(simOf(c));const r=await Ex.run(kanaQ(c,pool),{timed:4500,head:'<b>稲妻 · La ligne éclair</b> · '});if(r===true)ok++}
+  UI.panel('pad');const sec=Math.round((performance.now()-t0)/100)/10,X=X74(),b=X.le[row],full=ok===ch.length;
+  if(full&&(!b||sec<b)){X.le[row]=sec;if(!b){S.gold=(S.gold||0)+10}sav()}
+  return D.say([{n:GZ(),t:`${ok} / ${ch.length} en ${sec} secondes.${full?(b&&sec>=b?` Ton record : ${b} s.`:' Nouveau record !'+(b?'':' Tiens, 10 円.')):' Il faut tout lire juste pour le record.'}`},{n:GZ(),t:full?"Un samouraï lit vite ET juste. Les deux à la fois, c'est le plus dur.":"Lis d'abord juste. La vitesse viendra toute seule."}])}
+ async function twinsDojo(){const g=knownGroups();if(!g.length)return D.say({n:GZ(),t:"Les jumeaux ? Tu ne connais pas encore assez de kana pour qu'ils se ressemblent. Reviens plus tard."});
+  const ok=await twins(shuf(g),8);const X=X74();if(ok>(X.tw||0)){X.tw=ok;sav()}
+  return D.say({n:GZ(),t:`${ok} / 8. ${ok>=7?'Tes yeux sont aiguisés comme un sabre.':ok>=5?'Pas mal. Regarde bien les petits détails : une boucle, un trait penché.':'Les jumeaux sont traîtres. Regarde les conseils après chaque erreur.'}`})}
+ {const oM=STORY.master;STORY.master=async function(e){if(!window.PRO)return oM.apply(this,arguments);
+  if(!S.fl.gz74){S.fl.gz74=1;sav();await D.say([{n:GZ(),t:"Ah, le petit Kaito. Tu viens enfin voir le vieux Genzō ?"},J(GZ(),['ようこそ','！'],'Bienvenue !'),{n:GZ(),t:"Ici, on entraîne les yeux. Lire vite, et ne jamais confondre deux kana qui se ressemblent."}])}
+  for(;;){const i=await D.ask({n:GZ(),t:'Quel entraînement ?'},['稲妻 La ligne éclair (vitesse)','双子 Les jumeaux (kana qui se ressemblent)','Au revoir']);
+   if(i===0)await lightning();else if(i===1)await twinsDojo();else break}}}
+ const RC=[{id:'ami',need:['ito'],t:"あみ, un filet à mojimushi",h:"+3 secondes pour attraper les mojimushi."},{id:'omamori',need:['kai','himo'],t:"おまもり, une amulette",h:"les yōkai te font moins mal."}];
+ async function craft(){const X=X74();const av=RC.filter(r=>!X.it[r.id]);
+  if(!av.length)return D.say({n:HG(),t:"Je t'ai déjà tout fabriqué. Reviens avec de nouveaux matériaux… quand il y en aura."});
+  const i=await D.ask({n:HG(),t:'Que veux-tu que je fabrique ?'},av.map(r=>`${r.t} — il faut : ${r.need.map(k=>IT[k][0]+(has(k)?' ✓':' ✗')).join(' + ')}`).concat(['Rien']));
+  const r=av[i];if(!r)return;if(!r.need.every(has))return D.say({n:HG(),t:`Il me manque : ${r.need.filter(k=>!has(k)).map(k=>`${IT[k][0]} (${IT[k][1]})`).join(', ')}. ${r.need.includes('ito')?'Le fil de mojimushi se trouve dans leur nid, au nord du village.':r.need.includes('kai')&&!has('kai')?'Le coquillage nacré se cache dans la grotte de la mer, près du port.':"Le cordon rouge ? Natsu, la fille du marchand de légumes, cherche quelqu'un pour l'aider."}`});
+  for(const k of r.need)use(k);give(r.id);sfx('lvl');sav();
+  await UI.fade(1,250);sfx('hit');await UI.fade(0,250);return D.say([{n:HG(),t:`Et voilà : ${r.t}. ${r.h[0].toUpperCase()+r.h.slice(1)}`},`Tu reçois ${IT[r.id][1]} : ${IT[r.id][0]}.`])}
+ {const oF=STORY.forg;STORY.forg=async function(e){if(!window.PRO)return oF.apply(this,arguments);
+  await D.say([J(HG(),['いらっしゃい','！'],'Bienvenue !'),{n:HG(),t:"Je répare et je fabrique. Apporte-moi des matériaux, je t'en fais des outils."}]);
+  for(;;){const i=await D.ask({n:HG(),t:'Que veux-tu ?'},['Fabriquer un objet','Me soigner (PV au maximum)','Au revoir']);
+   if(i===0)await craft();else if(i===1){sfx('heal');S.hp=maxHp();try{UI.stat()}catch(x){}sav();await D.say({n:HG(),t:'Voilà. Comme neuf.'})}else break}}}
+
+ /* ---------- 6. obstacles : l'éboulement, le tronc, les panneaux du kitsune ---------- */
+ const ROCK=[[38,3610],[40,3610],[42,3610]],LOG=[38,3716,6],SIGN=[[32,3748],[34,3748],[36,3748]],FOGY=3749;
+ async function rockQuiz(){const X=X74();if(X.ob.rock)return;
+  await D.say([T_(GT,"Halte ! Un éboulement a bouché le passage vers la grande route."),T_(GT,"Je suis Gantetsu, le carrier. Sur chaque rocher, quelqu'un a gravé un kana. Lis-le-moi, et je sais où frapper : un seul coup, et crac !")]);
+  let n=X.ob.rn||0;while(n<3){const c=pick(kn());const r=await Ex.run(kanaQ(c,kn()),{quit:1,head:`<b>岩 · Rocher ${n+1} / 3</b> · `});UI.panel('pad');if(r==='quit')break;
+   if(r===true){n++;X.ob.rn=n;sav();sfx('boom');try{W.shake&&W.shake(6)}catch(e){}UI.toast(`Crac ! Rocher ${n} / 3`,1200)}else{sfx('wrong');await D.say(T_(GT,"Raté ! Mon marteau a rebondi. On réessaie."))}}
+  if(n>=3){X.ob.rock=1;S.gold=(S.gold||0)+20;sav();await D.say([T_(GT,"Et voilà le travail ! La route est libre."),T_(GT,"Tiens, 20 円. Tu lis plus vite que je ne casse les cailloux.")])}}
+ async function logQuiz(){const X=X74();if(X.ob.log)return;
+  await D.say([T_(KK,"Doucement, petit ! Un vieux tronc est tombé cette nuit. Je le scie, mais ma scie s'est coincée."),T_(KK,"Les anciens gravaient des mots sur les arbres. Lis ceux de ce tronc : à chaque mot lu, la scie avance.")]);
+  const k=new Set(known()),ws=allW.filter(([w])=>[...w].every(c=>k.has(c)));let n=X.ob.ln||0;
+  while(n<3){const q=ws.length>=4?wordQ(pick(ws)):kanaQ(pick(kn()),kn());const r=await Ex.run(q,{quit:1,head:`<b>丸太 · Le tronc ${n+1} / 3</b> · `});UI.panel('pad');if(r==='quit')break;
+   if(r===true){n++;X.ob.ln=n;sav();sfx('hit');UI.toast(`Rrrrr… la scie avance (${n} / 3)`,1200)}else{sfx('wrong');await D.say(T_(KK,"Hmm, non. La scie ne bouge pas. Regarde encore."))}}
+  if(n>=3){X.ob.log=1;S.gold=(S.gold||0)+20;sav();sfx('boom');await D.say([T_(KK,"Crac ! Le tronc est coupé. Le chemin d'Ichiba est ouvert."),T_(KK,"Tiens, 20 円. Et méfie-toi des panneaux, plus bas : un kitsune s'amuse à les tourner.")])}}
+ async function fogQuiz(){const X=X74();if(X.ob.fog)return false;const H=W.H,up=H.dir===1,go=up?'いちば':'こめ',fr=up?'Ichiba':'Kome';
+  const opts=up?['いちば','いちご','いしば','ちいば']:['こめ','こぬ','ごめ','こあ'];
+  await D.say(["Trois panneaux pointent dans tous les sens. Un kitsune farceur les a tournés, et le chemin se perd dans les érables.",T_(KA,`Je vais à ${fr}… Lequel est le bon ?`)]);
+  const r=await Ex.run({q:'mcq',p:`Quel panneau dit « ${fr} » ?`,a:go,o:shuf(opts),why:go==='こめ'?TIPS['ぬめ']:TIPS['さち']},{head:'<b>狐 · Les panneaux du kitsune</b> · '});UI.panel('pad');
+  if(r===true){X.ob.fog=1;S.gold=(S.gold||0)+15;sav();sfx('lvl');await D.say(["Tu suis le bon panneau. Un petit rire de renard résonne dans les feuilles, puis plus rien.","Le kitsune a perdu. Il a laissé tomber 15 円."]);return false}
+  sfx('wrong');await D.say("Tu suis le panneau… et tu tournes en rond. Te revoilà au même endroit !");await UI.fade(1,200);W.load('world',H.x,up?FOGY+2:FOGY-2,up?1:0);await UI.fade(0,200);return true}
+ const kOK=()=>{const p=mig6();return (p.seals||[]).length>=1};
+ async function kuroRoad(){const X=X74();if(X.kr)return;X.kr=1;sav();const H=W.H;sfx('alert');
+  const ku=spawnAt('kurogane',H.x+2,H.y-2,2),ki=spawnAt('kinji',H.x-2,H.y-2,3);if(ku&&W.emote)try{await W.emote(ku)}catch(e){}
+  await D.say([T_(KUR,"(la vapeur siffle) Tiens, tiens. Le petit lecteur de Kome."),T_(KUR,"Tu vois ces bornes, le long de la grande route ? Ma machine aspire leurs kana. Un par un. Bientôt, plus personne ne saura où il va."),
+   T_(KIN,"Hé hé. Sans kana, les marchands se perdront… et ils paieront le seigneur Tetsu pour retrouver leur chemin !"),T_(KA,"Rendez-les !"),T_(KUR,"Viens les chercher. Lis-les plus vite que ma machine, et ils sont à toi.")]);
+  let ok=0;const pool=kn();for(const c of shuf(pool).slice(0,3)){const r=await Ex.run(kanaQ(c,pool),{timed:7000,head:'<b>黒鉄 · La boîte à mots</b> · '});if(r===true){ok++;sfx('item')}else sfx('wrong')}
+  UI.panel('pad');
+  if(ok>=2){X.kr=2;S.gold=(S.gold||0)+25;sav();await D.say([`${ok} kana sur 3 s'échappent de la boîte et filent se reposer sur leurs bornes.`,T_(KUR,"Grr… Les mots t'obéissent, maintenant ?"),T_(KIN,"Patron, il lit trop vite !"),T_(KUR,"Le Concours n'est pas encore gagné, petit. Le seigneur Tetsu a la patience du fer."),"Kurogane disparaît dans un nuage de vapeur. Dans la poussière, tu trouves 25 円."])}
+  else{sav();await D.say([`Seulement ${ok} kana sur 3 s'échappent de la boîte.`,T_(KUR,"Ha ! Trop lent. Je garde les autres pour le seigneur Tetsu."),T_(KA,"Je les reprendrai au Concours !"),"Kurogane s'éloigne en riant. Kinji te tire la langue."])}
+  unspawn(ku);unspawn(ki)}
+ add('pro_x_gantetsu','mineur',44,3607,GT,()=>!X74().ob.rock,()=>rockQuiz());
+ add('pro_x_kikori','oyakata',43,3718,KK,()=>!X74().ob.log,()=>logQuiz());
+
+ /* ---------- 7. les leçons secrètes de Kana ---------- */
+ const KS=[{x:12,y:3527,g:[['ぬ','め'],['ね','れ','わ']],a:[T_(KNA,"(elle se cache derrière une meule de riz) Psst ! Kaito ! Ne dis rien à Kinji."),T_(KNA,"Je… je confonds toujours ぬ et め. Et ね, れ, わ. Kurogane crie quand je me trompe."),T_(KNA,"Tu peux m'apprendre ? En secret ?")],b:[T_(KNA,"ぬ a une boucle, め non… ね, れ, わ… Ça y est, je les vois !"),T_(KNA,"Merci. Je reviendrai. Ne dis rien, hein !")]},
+  {x:31,y:3582,g:[['シ','ツ'],['ソ','ン']],a:[T_(KNA,"(elle fait semblant de lire un journal sur le banc) Encore toi… Enfin, je veux dire : tant mieux, c'est toi."),T_(KNA,"Les katakana, c'est pire. シ et ツ. ソ et ン. On dirait des mouches qui ont trop bu de saké."),T_(KNA,"Tu m'aides ?")],b:[T_(KNA,"Les points de シ sont à gauche, ceux de ツ en haut… Tu expliques mieux que Kurogane."),T_(KNA,"Lui, il n'explique pas. Il crache de la vapeur.")]},
+  {x:41,y:3627,g:[['さ','ち'],['る','ろ']],a:[T_(KNA,"(elle t'attend au bord de la route) Dernière leçon. Promis. Après, je saurai tout."),T_(KNA,"さ et ち. る et ろ. Ce sont les derniers qui me piègent.")],b:[T_(KNA,"…Je les ai tous lus. Tous !"),T_(KNA,"Au Concours, je suis dans l'équipe de Kinji. Mais… je n'oublierai pas qui m'a appris."),"Kana te fait un petit salut, puis court rejoindre la grande route."]}];
+ KS.forEach((s,i)=>add('pro_x_kana'+i,'kana',s.x,s.y,KNA,()=>!!S.fl.pbRiv&&!S.fl.proContest&&X74().ka===i,async()=>{const X=X74();await D.say(s.a);
+  const c=await D.ask({n:KNA,t:'Tu m\'apprends ?'},['Oui, en secret !','Pas maintenant']);if(c!==0)return D.say(T_(KNA,"D'accord… Je t'attends ici."));
+  const ok=await twins(s.g,6,'<b>秘密 · La leçon secrète</b> · ');
+  if(ok>=5){X.ka=i+1;S.gold=(S.gold||0)+15;sfx('lvl');sav();await D.say(s.b.concat([`Kana a bien lu ${ok} / 6. Elle glisse 15 円 dans ta main.`]));respawn()}
+  else await D.say([T_(KNA,`${ok} / 6… Ils sont vraiment jumeaux, hein ? On recommence plus tard.`)])}));
+ window.KANARC=()=>X74().ka;
+
+ /* ---------- 8. le conteur de kamishibai (Ichiba) ---------- */
+ const ST=[{t:'ねこ と さかな',fr:'Le chat et le poisson',l:[[['ねこ','が','います','。'],'Il y a un chat.'],[['ねこ','は','さかな','が','すき','です','。'],'Le chat aime le poisson.'],[['でも','、','さかな','は','いけ','の','なか','。'],"Mais le poisson est dans l'étang."],[['ねこ','は','まいにち','いけ','を','みます','。'],"Tous les jours, le chat regarde l'étang."]],
+   q:[["Qu'est-ce que le chat aime ?",'さかな',['いけ','ねこ','みず']],['Où est le poisson ?','いけ の なか',['ねこ の なか','いえ の なか','やま の なか']]]},
+  {t:'たぬき の ぼうし',fr:'Le chapeau du tanuki',l:[[['たぬき','が','あかい','ぼうし','を','かいました','。'],'Le tanuki a acheté un chapeau rouge.'],[['かぜ','が','ふきました','。'],'Le vent a soufflé.'],[['ぼうし','は','そら','へ','！'],'Le chapeau, dans le ciel !'],[['とり','が','ぼうし','を','かえしました','。'],'Un oiseau a rapporté le chapeau.']],
+   q:[['De quelle couleur est le chapeau ?','あかい',['あおい','しろい','くろい']],['Qui a rapporté le chapeau ?','とり',['ねこ','かぜ','たぬき']]]},
+  {t:'ころころ おにぎり',fr:"L'onigiri qui roule",l:[[['おばあさん','が','おにぎり','を','つくりました','。'],'Une grand-mère a fait un onigiri.'],[['おにぎり','が','ころころ','ころがりました','。'],"L'onigiri a roulé, roulé."],[['あな','の','なか','に','ねずみ','が','いました','。'],'Dans le trou, il y avait des souris.'],[['ねずみ','は','「','ありがとう','」','と','いいました','。'],'Les souris ont dit « merci ».']],
+   q:[["Qui a fait l'onigiri ?",'おばあさん',['ねずみ','おじいさん','こども']],['Où étaient les souris ?','あな の なか',['やま の うえ','いえ の なか','そら の うえ']]]}];
+ async function kamishibai(){const X=X74();
+  if(!S.fl.km74){S.fl.km74=1;sav();await D.say([T_(KM,"(il tape deux bâtons de bois l'un contre l'autre) Approchez, approchez ! Le kamishibai commence !"),T_(KM,"Des images, une histoire, et des questions à la fin. Ceux qui répondent juste gagnent un bonbon. Ou une pièce. Les bonbons, je les ai mangés.")])}
+  const i=X.ks<ST.length?X.ks:await D.ask({n:KM,t:'Tu as entendu toutes mes histoires ! Laquelle encore ?'},ST.map(s=>`${s.t} (${s.fr})`).concat(['Aucune']));const s=ST[i];if(!s)return;
+  await D.say([T_(KM,`Aujourd'hui : « ${s.t} ». ${s.fr} !`)].concat(s.l.map(([jp,fr])=>({n:KM,jp,fr}))));
+  let ok=0;for(const[p,a,o]of s.q){const r=await Ex.run({q:'mcq',p,a,o:shuf([a,...o])},{head:'<b>紙芝居 · Kamishibai</b> · '});if(r===true)ok++}UI.panel('pad');
+  if(i===X.ks&&ok>=1){X.ks++;S.gold=(S.gold||0)+20;sfx('item');sav();return D.say([T_(KM,`${ok} / 2 ! Bravo, tu as bien écouté. Tiens, 20 円.`),T_(KM,X.ks<ST.length?'Reviens pour la prochaine histoire !':'Tu connais toutes mes histoires. Je vais devoir en inventer de nouvelles…')])}
+  return D.say(T_(KM,ok>=1?`${ok} / 2. Très bien !`:"Aucune bonne réponse… Tu dormais ? Je te la raconterai encore."))}
+ add('pro_x_kami','daruma',21,3710,KM,()=>true,()=>kamishibai());
+ const CART=[19,3710];
+
+ /* ---------- 9. les donjons du prologue ---------- */
+ const RM={entry:["#######.#######","#.............#","#..S..........#","#.............#","#######E#######"],
+  bugs:["#######G#######","#.............#","#..#.......#..#","#.............#","#..#.......#..#","#.............#","#######.#######"],
+  plates:["#######G#######","#.............#","#..p.p.p.p.p..#","#.............#","#..p.p.p.p.p..#","#.............#","#S............#","#######.#######"],
+  chests:["#######K#######","#.............#","#...C..C..C...#","#.............#","#.............#","#S............#","#######.#######"],
+  boss:["###############","#.............#","#.............#","#......B......#","#.............#","#.............#","#######.#######"]};
+ const PDS={
+  pdA:{n:3,tint:'moss',mus:'foret',jp:'もじむし の す',fr:'Le nid des mojimushi',out:[3,3539],
+   pool:()=>[...'あいうえおかきくけこさしすせそ'],plates:['あ','お','さ','ち','き','い','り','こ','し','す'],words:[['あさ','le matin'],['いす','une chaise']],
+   chests:['かさ','さか','かき'],key:0,clue:'« ka-sa » (le parapluie)',guard:'tesso',boss:{kind:'tesso',s:'mukade',n:'Mukade, le scribe de Kurogane',hp:1.6,dmg:2},rew:'ito',
+   need:()=>['h_a','h_ka','h_sa'].every(isDone),needT:"Il faut connaître les trois premières lignes de hiragana : あ, か et さ.",
+   lore:["Une stèle couverte de terre :",{n:'',jp:['もじむし','の','す'],fr:'Le nid des mojimushi'},"« Ici dorment les insectes qui mangent les lettres. Quelqu'un les a réveillés, et leur a construit des salles. Avec des portes. Et des énigmes. Les insectes, eux, ne savent pas lire. »"],
+   bossIn:[T_(KA,"Un mille-pattes de fer… avec un carnet !"),"Le mille-pattes note chaque mot que les mojimushi lui apportent. Sur la couverture du carnet : un sceau de Kurogane.",T_(KA,"C'est toi qui ranges les pages volées !")],
+   win:["Le mille-pattes s'effondre dans un cliquetis de ressorts. Son carnet s'ouvre : toutes les pages volées s'envolent vers Kome.","Dans le nid, un fil doré brille entre les racines : du fil de mojimushi, plus solide que la soie."]},
+  pdB:{n:1,tint:'ink',mus:'yama',jp:'うみ の ほらあな',fr:'La grotte de la mer',out:[59,3565],
+   pool:()=>[...'アイウエオカキクケコサシスセソタチツテト'],plates:['コ','ユ','ロ','ア','マ','イ','ス','ヌ','シ','ツ'],words:[['ココア','du cacao'],['アイス','une glace']],
+   chests:['タコ','イカ','カキ'],key:0,clue:'« ta-ko » (le poulpe)',guard:'kawauso',boss:{kind:'heikegani',n:'Heikegani, le crabe samouraï',hp:1.7,dmg:2},rew:'kai',
+   need:()=>(X74().q.riku||0)>=2,needT:"La barque de Riku. Il faut d'abord l'aider.",
+   lore:["Une planche de bateau, clouée à la roche :",{n:'',jp:['うみ','の','ほらあな'],fr:'La grotte de la mer'},"« Les contrebandiers rangeaient ici leurs caisses, marquées en katakana. Un jour, un crabe en armure a pris la grotte pour son château. Les contrebandiers sont partis. Le crabe, lui, attend toujours. »"],
+   bossIn:[T_(KA,"Un crabe… en armure de samouraï !"),"Le crabe lève ses pinces comme deux sabres. Derrière lui, un coffre couvert de nacre.",T_(KA,"Je ne veux pas ton château. Juste ce qui brille, là, derrière toi.")],
+   win:["Le crabe samouraï recule, salue d'une pince, et s'enfonce dans le sable comme un vieux guerrier qui prend sa retraite.","Dans le coffre de nacre, un coquillage qui brille comme la lune."]}};
+ const OF={};
+ const build=k=>{const d=PDS[k];if(MAPS[k])return;const R=[],src=[],O={st:[],pl:[],ch:[],g:[],lock:null,boss:null,bugs:null,rooms:{},exit:null};let y=0;
+  for(const rn of['boss','chests','plates','bugs','entry']){const rows=RM[rn];O.rooms[rn]=[y,y+rows.length-1];
+   rows.forEach((r,j)=>{const yy=y+j;src.push([...r].map(c=>c==='#'?'#':c==='E'?'E':'.').join(''));R.push([...r].map((c,x)=>{
+    if(c==='S')O.st.push({x,y:yy,r:rn});else if(c==='p')O.pl.push({x,y:yy,k:d.plates[O.pl.length]});else if(c==='C')O.ch.push({x,y:yy,i:O.ch.length,w:d.chests[O.ch.length]});
+    else if(c==='G')O.g.push({x,y:yy,r:rn});else if(c==='K')O.lock={x,y:yy};else if(c==='B')O.boss={x,y:yy};else if(c==='E')O.exit={x,y:yy};
+    return c==='#'?'H':c==='E'?'d':'m'}).join(''))});y+=rows.length}
+  OF[k]=O;MAPS[k]={w:15,h:R.length,inside:1,zi:0,dj:d.n,src,tint:d.tint,music:d.mus,name:[d.jp,d.fr],rows:R,zone:()=>99,warps:[{x:O.exit.x,y:O.exit.y,to:'world',tx:d.out[0],ty:d.out[1]}]}};
+ const SD=k=>{const X=X74();return X.dj[k]||(X.dj[k]={})};
+ const gOpen=(k,g)=>{const s=SD(k);return g.r==='bugs'?!!s.bugs:!!s.pl};
+ /* les mojimushi du nid : 4 par visite, tant que la grille n'est pas ouverte */
+ const BUG={};const bugs=k=>{const s=SD(k),O=OF[k];if(s.bugs)return[];if(BUG[k])return BUG[k];const[y0,y1]=O.rooms.bugs,pool=PDS[k].pool(),b=[];
+  const free=(x,y)=>MAPS[k].rows[y]&&MAPS[k].rows[y][x]==='m'&&y>y0&&y<y1&&!b.some(q=>q.x===x&&q.y===y);
+  for(let i=0;i<4;i++){let x,y,t=0;do{x=1+Math.floor(Math.random()*13);y=y0+1+Math.floor(Math.random()*(y1-y0-1));t++}while(!free(x,y)&&t<80);b.push({x,y,k:pick(pool),i,t0:performance.now()+i*300})}
+  return BUG[k]=b};
+ const bugAt=(k,x,y)=>(bugs(k)||[]).find(b=>b.x===x&&b.y===y);
+ const stAt=(k,x,y)=>OF[k].st.find(s=>s.x===x&&s.y===y),chAt=(k,x,y)=>OF[k].ch.find(c=>c.x===x&&c.y===y),gAt=(k,x,y)=>OF[k].g.find(g=>g.x===x&&g.y===y);
+ const bossHit=(k,x,y)=>{const b=OF[k].boss;return !!b&&!SD(k).boss&&Math.abs(x-b.x)<=1&&(y===b.y||y===b.y-1)};
+ const isPD=m=>!!PDS[m];
+ /* l'état des dalles */
+ const PLS={};const pls=k=>PLS[k]||(PLS[k]={w:0,i:0,on:[]});
+ const plTarget=k=>{const d=PDS[k],s=SD(k);if(s.pl)return null;const w=d.words[pls(k).w];return w};
+ async function enter(k){const d=PDS[k];build(k);const s=SD(k);BUG[k]=null;PLS[k]=null;sfx('door');await UI.fade(1,260);W.load(k,OF[k].exit.x,OF[k].exit.y-1,1);await UI.fade(0,260);
+  if(!s.seen){s.seen=1;sav();await D.say(d.lore)}}
+ async function leave(k){const d=PDS[k];sfx('door');await UI.fade(1,260);W.load('world',d.out[0],d.out[1],0);await UI.fade(0,260)}
+ async function readSt(k,st){const d=PDS[k];
+  if(st.r==='entry')return D.say(d.lore);
+  if(st.r==='plates'){const w=plTarget(k);if(!w)return D.say("La stèle : « Bravo. » Rien d'autre. Les stèles sont avares de compliments.");
+   return D.say(["La stèle : « Marche sur les dalles, dans l'ordre, pour écrire le mot. »",{n:'',jp:[w[0]],fr:w[1]},`Mot ${pls(k).w+1} / ${d.words.length}. ${[...w[0]].some((c,i,a)=>a[i+1]===c)?'Pour un kana double, descends de la dalle et remonte dessus.':''}`])}
+  if(st.r==='chests'){if(SD(k).key)return D.say("La stèle : « La clé n'est plus là. Le monstre, si. »");return D.say(["Un papier coincé sous une pierre :",`« La clé de la grande porte est dans le coffre ${d.clue}. Les autres coffres… ne les ouvre pas. »`])}}
+ async function catchB(k,b){const d=PDS[k];sfx('alert');const r=await Ex.run(kanaQ(b.k,d.pool()),{timed:9000,head:'<b>文字虫 · Mojimushi !</b> · '});UI.panel('pad');
+  const B=bugs(k);if(r===true){B.splice(B.indexOf(b),1);sfx('item');UI.toast(`Mojimushi attrapé ! (${4-B.length} / 4)`,1300);
+   if(!B.length){SD(k).bugs=1;sav();sfx('door');await D.say("Le dernier mojimushi attrapé, la grille du fond grince et se lève.")}}
+  else{sfx('wrong');UI.toast('Il s\'échappe !',1000);const O=OF[k],[y0,y1]=O.rooms.bugs;for(let t=0;t<40;t++){const x=1+Math.floor(Math.random()*13),y=y0+1+Math.floor(Math.random()*(y1-y0-1));if(MAPS[k].rows[y][x]==='m'&&!bugAt(k,x,y)&&!(W.H.x===x&&W.H.y===y)){b.x=x;b.y=y;break}}}}
+ async function openCh(k,c){const d=PDS[k],s=SD(k);if(s.key&&c.i===d.key)return D.say('Le coffre est vide.');if((s.open||{})[c.i])return D.say('Le coffre est vide.');
+  const a=await D.ask(`Un coffre. Sur l'étiquette : « ${c.w} ». Tu l'ouvres ?`,['Oui','Non']);if(a!==0)return;
+  if(c.i===d.key){s.key=1;sav();sfx('item');return D.say([`Dans le coffre « ${c.w} » : une grosse clé de fer !`,"La grande porte, au nord, devrait s'ouvrir maintenant."])}
+  sfx('alert');await D.say(`Le coffre « ${c.w} » s'ouvre… et un yōkai en jaillit !`);const r=await fightGuard(k);if(r==='win'){(s.open||(s.open={}))[c.i]=1;sav();await D.say("Le coffre était un piège. Il ne reste dedans que de la poussière.")}}
+ const proDef=(kind,name)=>{let def;try{def=PROWILD()}catch(e){def=STORY.wildDef(1,kind)}const K=Object.assign({},RKIND[kind]||def.kind);def.kind=K;def.n=name||(K.n?K.n():def.n);return def};
+ async function fightGuard(k){const d=PDS[k],def=proDef(d.guard);const r=await Battle.start(def,{zone:1});return afterB(k,r)}
+ async function afterB(k,r){try{UI.panel('pad')}catch(e){}if(W.map!==k)return r;if(r==='lose'){S.hp=maxHp();sav();await D.say("Tu ressors du donjon pour reprendre ton souffle. Tout ce que tu as ouvert reste ouvert.");await leave(k)}return r}
+ async function bossF(k){const d=PDS[k],s=SD(k);if(s.boss)return;await D.say(d.bossIn);
+  const def=proDef(d.boss.kind,d.boss.n);if(d.boss.s)def.kind=Object.assign({},def.kind,{s:d.boss.s,bt:d.boss.s,tint:'',el:0,n:()=>d.boss.n});
+  def.hp=Math.round(def.hp*d.boss.hp);def.dmg=(def.dmg||6)+d.boss.dmg;def.xp=(def.xp||3)*4;def.gold=(def.gold||2)*5;
+  const r=await Battle.start(def,{zone:1});const rr=await afterB(k,r);if(rr!=='win')return;
+  s.boss=1;give(d.rew);S.gold=(S.gold||0)+40;sfx('lvl');sav();await D.say(d.win.concat([`Tu reçois ${IT[d.rew][1]} : ${IT[d.rew][0]}, et 40 円.`,T_(KA,`Haganē, à la forge de Kome, saura quoi en faire.`)]));await leave(k)}
+ /* dessins, murs, interactions, dalles */
+ const img=k=>{const i=XI[k];if(i&&i.width)return i;if(!i&&IM[k]){const n=new Image();n.src=IM[k];XI[k]=n}return null};
+ const tag=(g,x,y,t,big)=>{g.font=`bold ${big?11:9}px sans-serif`;const w=g.measureText(t).width+6;g.fillStyle='rgba(250,242,220,.95)';g.fillRect(Math.round(x-w/2),y-(big?13:11),w,big?14:12);g.strokeStyle='#6a4a2a';g.lineWidth=1;g.strokeRect(Math.round(x-w/2)+.5,y-(big?13:11)+.5,w-1,(big?14:12)-1);g.fillStyle='#2a1c10';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(t,x,y-(big?3:2))};
+ const spr=(g,i,cx,by,w)=>{const h=w*i.height/i.width;g.drawImage(i,Math.round(cx-w/2),Math.round(by-h),Math.round(w),Math.round(h))};
+ {const oS=window.XSOLID;window.XSOLID=(m,x,y)=>{if(oS&&oS(m,x,y))return true;
+   if(isPD(m)&&OF[m]){const O=OF[m];if(stAt(m,x,y)||chAt(m,x,y)||bossHit(m,x,y)||bugAt(m,x,y))return true;const g=gAt(m,x,y);if(g&&!gOpen(m,g))return true;if(O.lock&&O.lock.x===x&&O.lock.y===y&&!SD(m).key)return true;return false}
+   if(window.PRO&&m==='world'){const X=X74();if(!X.ob.rock&&y===3610&&x>=38&&x<=43)return true;if(!X.ob.log&&y===LOG[1]&&x>=LOG[0]&&x<LOG[0]+LOG[2])return true;
+    if(SIGN.some(s=>s[0]===x&&s[1]===y))return true;if(x>=2&&x<=5&&y>=3535&&y<=3537)return true;if(y===CART[1]&&(x===CART[0]||x===CART[0]+1))return true}
+   return false}}
+ {const oI=window.XINT;window.XINT=(m,x,y,p)=>{
+   if(isPD(m)&&OF[m]){const k=m,O=OF[k];const st=stAt(k,x,y);if(st)return p||(()=>readSt(k,st));const c=chAt(k,x,y);if(c)return p||(()=>openCh(k,c));
+    if(bossHit(k,x,y))return p||(()=>bossF(k));const b=bugAt(k,x,y);if(b)return p||(()=>catchB(k,b));const g=gAt(k,x,y);if(g&&!gOpen(k,g))return p||(()=>D.say(g.r==='bugs'?"Une grille. Au-dessus, gravé : « Attrape les quatre mojimushi. »":"Une grille. Au-dessus, gravé : « Écris les mots sur les dalles. »"));
+    if(O.lock&&O.lock.x===x&&O.lock.y===y&&!SD(k).key)return p||(()=>D.say("Une grande porte fermée à clé. La serrure a la forme d'une grosse clé de fer."));return oI?oI(m,x,y,p):null}
+   if(window.PRO&&m==='world'){const X=X74();
+    if(!X.ob.rock&&y===3610&&x>=38&&x<=43)return p||(()=>rockQuiz());
+    if(!X.ob.log&&y===LOG[1]&&x>=LOG[0]&&x<LOG[0]+LOG[2])return p||(()=>logQuiz());
+    if(SIGN.some(s=>s[0]===x&&s[1]===y))return p||(()=>X.ob.fog?D.say("Les panneaux montrent maintenant le bon chemin : いちば au nord, こめ au sud."):D.say("Trois panneaux tournés dans tous les sens. Un kitsune farceur est passé par là."));
+    if(y===CART[1]&&(x===CART[0]||x===CART[0]+1))return p||(()=>kamishibai());
+    if(x>=2&&x<=5&&y>=3535&&y<=3537)return p||(()=>(async()=>{const d=PDS.pdA,s=SD('pdA');if(s.boss)return D.say("La porte de pierre du nid. À l'intérieur, plus un bruit : les mojimushi dorment pour de bon.");
+     if(!d.need())return D.say(["Une vieille porte de pierre, à moitié enterrée. Des petits bruits de pattes, derrière.",T_(KA,"Le nid des mojimushi ?… Je ne suis pas encore prêt."),d.needT]);
+     if(await D.ask(`${d.jp} · ${d.fr}. Entrer ?`,['Entrer','Plus tard'])===0)await enter('pdA')})());
+    if(((x>=60&&x<=62&&y>=3564&&y<=3567)||(x>=58&&x<=59&&y===3563)))return p||(()=>(async()=>{const d=PDS.pdB,s=SD('pdB');
+     if(!d.need())return D.say("Une petite barque amarrée au bout de la jetée. Sur la coque, en katakana : « リク » (Riku).");
+     if(s.boss)return D.say(T_(RK,"La grotte ? Le crabe dort. Laissons-le en paix."));
+     if(await D.ask({n:RK,t:'On va à la grotte de la Pointe ?'},['On y va !','Plus tard'])===0){await D.say(T_(RK,"Accroche-toi ! Je rame, tu lis les vagues."));await enter('pdB')}})())}
+   return oI?oI(m,x,y,p):null}}
+ {const oA=window.XARR;window.XARR=(m,x,y,run)=>{if(oA&&oA(m,x,y,run))return true;
+   if(isPD(m)&&OF[m]){const k=m,O=OF[k],pl=O.pl.find(q=>q.x===x&&q.y===y);if(!pl)return false;const w=plTarget(k);if(!w)return false;if(W.H.path&&W.H.path.length)return false;
+    const st=pls(k),want=[...w[0]][st.i];if(pl.k===want){st.on.push(pl);st.i++;sfx('tap');
+      if(st.i>=[...w[0]].length){sfx('item');st.w++;st.i=0;st.on=[];if(st.w>=PDS[k].words.length){SD(k).pl=1;sav();W.ev(()=>D.say(["Les dalles s'illuminent toutes ensemble. La grille du fond se lève.",{n:'',jp:PDS[k].words.map(x=>x[0]),fr:PDS[k].words.map(x=>x[1]).join(', ')}]));return true}
+       UI.toast(`« ${w[0]} » : bravo ! Mot suivant : « ${PDS[k].words[st.w][0]} »`,2200)}else UI.toast(`${[...w[0]].map((c,i)=>i<st.i?c+'✓':c).join(' ')}`,1000)}
+    else{sfx('wrong');st.i=0;st.on=[];UI.toast(`Raté ! Cette dalle, c'est « ${pl.k} ». Recommence « ${w[0]} ».`,1800)}return false}
+   if(window.PRO&&m==='world'){const X=X74();
+    if(!X.ob.fog&&y===FOGY&&x>=20&&x<=62){W.ev(()=>fogQuiz());return true}
+    if(!X.kr&&kOK()&&y>=3626&&y<=3640&&x>=27&&x<=32){W.ev(()=>kuroRoad());return true}}
+   return false}}
+ {const oD=window.XDRAW;window.XDRAW=(m,LL,g,X,Y,VW,VH)=>{oD&&oD(m,LL,g,X,Y,VW,VH);const tt=performance.now()/1000;
+   if(isPD(m)&&OF[m]){const k=m,O=OF[k],s=SD(k);
+    for(const st of O.st){const i=img('X_DJSTELE');if(i)LL.push({y:(st.y+1)*T,f:()=>spr(g,i,st.x*T+8-X,(st.y+1)*T-Y,15)})}
+    const w=plTarget(k),on=pls(k).on;for(const pl of O.pl){const lit=s.pl||on.includes(pl),i=img(lit?'X_DJPLATE1':'X_DJPLATE0');LL.push({y:pl.y*T+1,f:()=>{const px=pl.x*T-X,py=pl.y*T-Y;if(i)g.drawImage(i,px,py,T,T);g.font='bold 10px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=lit?'#fff8c0':'#f2ead6';g.strokeStyle='#1c1408';g.lineWidth=2.5;g.strokeText(pl.k,px+8,py+8.5);g.fillText(pl.k,px+8,py+8.5)}})}
+    for(const c of O.ch){const i=img('X_D_bchest'),op=(s.open||{})[c.i]||(s.key&&c.i===PDS[k].key);LL.push({y:(c.y+1)*T,f:()=>{if(i){g.globalAlpha=op?.55:1;spr(g,i,c.x*T+8-X,(c.y+1)*T-Y,18);g.globalAlpha=1}tag(g,c.x*T+8-X,c.y*T-6-Y,c.w,1)}})}
+    for(const gg of O.g)if(!gOpen(k,gg)){const i=img('X_DJGRILLE');if(i)LL.push({y:(gg.y+1)*T,f:()=>g.drawImage(i,gg.x*T-X,gg.y*T-Y-2,T,T+2)})}
+    if(O.lock&&!s.key){const i=img('X_DJBDOOR');if(i)LL.push({y:(O.lock.y+1)*T,f:()=>spr(g,i,O.lock.x*T+8-X,(O.lock.y+1)*T-Y,20)})}
+    if(O.boss&&!s.boss){const d=PDS[k],i=img('BT_'+(d.boss.s||d.boss.kind));if(i)LL.push({y:(O.boss.y+1)*T,f:()=>{const b=Math.sin(tt*2.2)*1.5;spr(g,i,O.boss.x*T+8-X,(O.boss.y+1)*T-Y+b,46)}})}
+    for(const b of bugs(k)){const i=img('X_MOJI'+(b.i%4))||img('X_MOJI0');LL.push({y:(b.y+1)*T,f:()=>{const hop=Math.abs(Math.sin(tt*5+b.i))*3,px=b.x*T+8-X,py=(b.y+1)*T-Y-hop;if(i)spr(g,i,px,py,13);tag(g,px,py-15,b.k,0)}})}
+    return}
+   if(!window.PRO||m!=='world')return;const Xs=X74();
+   const rk=img('X_D_brock');if(!Xs.ob.rock&&rk)for(const[x,y]of ROCK){if((Xs.ob.rn||0)>ROCK.findIndex(r=>r[0]===x))continue;LL.push({y:(y+1)*T,f:()=>spr(g,rk,x*T+16-X,(y+1)*T+2-Y,34)})}
+   const lg=img('X_D_mwood');if(!Xs.ob.log&&lg)for(let j=0;j<2;j++)LL.push({y:(LOG[1]+1)*T+j,f:()=>spr(g,lg,(LOG[0]+1.5+j*3)*T-X,(LOG[1]+1)*T+2-Y-j*2,52)});
+   const sg=img('X_D_msign');if(sg)SIGN.forEach(([x,y],i)=>LL.push({y:(y+1)*T,f:()=>{spr(g,sg,x*T+8-X,(y+1)*T-Y,17);if(!Xs.ob.fog)tag(g,x*T+8-X,y*T-Y+2,['いしば','いちご','こぬ'][i],0);else tag(g,x*T+8-X,y*T-Y+2,['いちば ↑','こめ ↓','いちば ↑'][i],0)}}));
+   const dr=img('X_DJDOOR');if(dr)LL.push({y:3538*T,f:()=>spr(g,dr,4*T-X,3538*T+2-Y,66)});
+   const ct=img('X_D_zcart');if(ct)LL.push({y:(CART[1]+1)*T,f:()=>spr(g,ct,(CART[0]+1)*T-X,(CART[1]+1)*T-Y,30)})}}
+ /* le dessin des cases de donjon : tuiles d'entrée et de sortie */
+ {const oPS=window.PROSTART;window.PROSTART=async function(){const r=await oPS.apply(this,arguments);try{build('pdA');build('pdB')}catch(e){console.error(e)}return r}}
+ window.PRO74={L,X74,PDS,OF,SD,enter,leave,twins,simOf,tipOf,lightning,craft,kuroRoad,fogQuiz,rockQuiz,logQuiz,kamishibai,bugs,pls};
  }
 
 })();
