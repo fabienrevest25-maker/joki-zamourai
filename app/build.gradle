@@ -6,8 +6,8 @@ android {
         applicationId 'com.jokizamurai.game'
         minSdk 26
         targetSdk 34
-        versionCode 370
-        versionName '0.370'
+        versionCode 371
+        versionName '0.371'
     }
     signingConfigs {
         debug {
