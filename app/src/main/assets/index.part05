@@ -5110,6 +5110,7 @@ function buildStrip(si,ALT){const y0=si*CH,y1=Math.min(M.h,y0+CH),ya=Math.max(0,
   else if(all(c=>c==='~')&&z===11){k=null}
   else if(all(c=>c==='~')&&z===8){k='T_RVW'}
   else if(all(c=>c==='~')&&z>=12){k=null}
+  else if(all(c=>c==='~')&&window.SEAPV&&SEAPV(y)){k=null}
   else if(all(c=>c==='~')&&okI('T_SEA')){k='T_SEA';if(h%3===0)ani='W'}
   else if(all(c=>c==='L')&&z===5){k='T_LAVA';if(h%3===0)ani='V'}
   else if(all(c=>(z===0?':tlST':z===1?'.,TloSJw':z===2?'.,loSJwB':z===6?'.,TwolSJbf':z===7?'.,TolSJbFD':z===8?'.TolSJbFDwcf':z===9?'.olSJbFDc':z===10?'.TolSJbFDcw':z===11?'.olSJbFDc':'aJ').includes(c)))k=(H0.sp||H0.base)(hash(x+31,y+17)%100);
@@ -12267,7 +12268,10 @@ const NR={"mini": ["#######.#######", "#......M......#", "#.............#", "#..
  const CH4=()=>{const l=L[P().l];return !!l&&l.ch===4};
  const gateOpen=()=>true;window.PROGATE=gateOpen;
  /* les rangées du port et de la route s'ajoutent sous la carte, seulement pendant le prologue */
- function buildPort(){wrapSeam();const M=MAPS.world;if(M.__port)return;M.__port=1;if(M.rows.length!==PY0)return;
+ /* v378 : vue depuis le port, la mer au nord (rangées de Kome) prend l'eau du port, en dégradé continu */
+ const seaPV=y=>!!(window.PRO&&MAPS.world.__port&&y<PY0&&y>=PY0-14&&W.H&&W.H.y>=PY0);window.SEAPV=seaPV;
+ function wrapSea(){if(window.__seaW||typeof ZT==='undefined')return;window.__seaW=1;const o=ZT[0];ZT[0]=(X,c,x,y,h)=>{if(c==='~'&&seaPV(y)&&window.SEA17C&&SEA17C(X,x,y,x*16,y*16))return true;return o?o(X,c,x,y,h):false}}
+ function buildPort(){wrapSeam();wrapSea();const M=MAPS.world;if(M.__port)return;M.__port=1;if(M.rows.length!==PY0)return;
   for(const r of PP.rows)M.rows.push(r);M.h=M.rows.length;const oz=M.zone;M.zone=y=>y>=PYR?1:y>=PY0?17:oz(y);
   for(const b of PP.bld)M.bld.push(Object.assign({},b));try{Object.assign(DECM,PP.decm)}catch(e){}}
  {const oPS=window.PROSTART;window.PROSTART=async()=>{buildPort();return oPS()}}
