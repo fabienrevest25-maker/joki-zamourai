@@ -16090,8 +16090,12 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
    const w=(r.x1-r.x0)/16,h=(r.y1-r.y0)/16,cx=(r.x0+r.x1)/32,bot=r.y1/16;if(w<=0||h<=0)continue;
    if(!r.txt&&(STK.has(skey(r.im,cx,bot))||STK.has(skey(r.im,cx,bot-2/16))))continue;
    const u0=r.flip?r.u1:r.u0,u1=r.flip?r.u0:r.u1;
-   if(r.txt){let a=texts.get(r.im);if(!a)texts.set(r.im,a=[]);bb(a,cx,bot+1.0,w*.8,h*.8,1.3);continue}
-   if(h<=14/16&&w/h>=1.3){let a=flats.get(r.im);if(!a)flats.set(r.im,a=[]);fl(a,cx-w/2,bot-h,cx+w/2,bot,.02,u0,r.v0,u1,r.v1);continue}
+   if(r.txt){/* l'étiquette est écrite sur son panneau : on cherche le panneau juste dessous et on la pose sur sa planche */
+    const ty=(r.y0+r.y1)/2;let best=null;for(const q of rec){if(q.puff||q.txt||q.x0>cx*16||q.x1<cx*16||q.y1<ty||q.y1-ty>34)continue;if(!best||q.y1<best.y1)best=q}
+    let a=texts.get(r.im);if(!a)texts.set(r.im,a=[]);
+    if(best){const sc=Math.min(.92,(best.x1-best.x0)/16*.92/w),base=best.y1/16,hc=(best.y1-best.y0)/16*.64,hb=Math.max(.02,hc-h*sc/2);bb(a,cx,base+.06-SL*hb,w*sc,h*sc,CL*hb)}
+    else bb(a,cx,bot+1,w*.9,h*.9,1.2);continue}
+   if(h<=14/16&&w/h>=1.3||(w>=3&&!keyOf(r.im))){let a=flats.get(r.im);if(!a)flats.set(r.im,a=[]);fl(a,cx-w/2,bot-h,cx+w/2,bot,.02,u0,r.v0,u1,r.v1);continue}
    let a=imgs.get(r.im);if(!a)imgs.set(r.im,a=[]);bb(a,cx,bot,w,h,0,u0,r.v0,u1,r.v1);
    const k=keyOf(r.im);if(ISL(k))dynL.push(WARM(k)?[cx,h*.7,bot,3.2,1.25,.62,.28]:[cx,h*.75,bot,3.8,.25,.95,1.15])}
   for(const l of dynL)ALLL.push(l);
