@@ -15938,7 +15938,8 @@ void main(){vec4 c=texture(tx,v);if(c.a<.45)discard;
  o=vec4(lit(c.rgb,wp),1.);}`;
  const FS_FLAT=`#version 300 es
 precision mediump float;in vec2 v;in vec3 wp;uniform sampler2D tx;out vec4 o;`+LIGHT+`
-void main(){vec4 c=texture(tx,v);if(c.a<.08)discard;o=vec4(lit(c.rgb,wp),c.a);}`;
+uniform float al;
+void main(){vec4 c=texture(tx,v);if(c.a*al<.02)discard;o=vec4(lit(c.rgb,wp),c.a*al);}`;
  const FS_GND=`#version 300 es
 precision mediump float;in vec2 v;in vec3 wp;uniform sampler2D tx;uniform sampler2D wm;uniform float hw;out vec4 o;`+LIGHT+`
 void main(){vec3 c=texture(tx,v).rgb;vec3 col=lit(c,wp);if(hw>.5){float w=texture(wm,v).r;float s=sin(wp.x*1.9+tm*1.4)*sin(wp.z*2.3-tm*1.1)+.5*sin(wp.x*.7-wp.z*1.3+tm*.8);col+=w*(vec3(.05,.09,.12)*s+vec3(.0,.02,.04));}o=vec4(col,1.);}`;
@@ -16001,7 +16002,7 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
  const TKZ={0:'T_SLANT',1:'T_LANT',2:'T_BLANT'};
  // ---------- bandes de décor ----------
  const CH=18;let BS=new Map(),BMAP=null,QUE=0;const STK=new Set();
- const skey=(im,cx,bot)=>idOf(im)+'|'+Math.round(cx*2)+'|'+Math.round(bot*2);
+ const ANIM=new Set();const skey=(im,cx,bot)=>idOf(im)+'|'+Math.round(cx*2)+'|'+Math.round(bot*2);
  const curM=()=>MAPS[W.map];
  function buildBand(i){const M=curM(),y0=i*CH,y1=Math.min(M.h,y0+CH);const inside=!!M.inside;
   const oW=window.WAN;let r;
@@ -16021,8 +16022,8 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
    let k=0;while(k<M.h&&/^[Hh123Rgqu ]+$/.test(M.rows[k]||'')&&(M.rows[k]||'').replace(/ /g,'').length)k++;
    if(k>0&&i===0){const wc=document.createElement('canvas');wc.width=M.w*16*K;wc.height=k*16*K;wc.getContext('2d').drawImage(gc,0,0,M.w*16*K,k*16*K,0,0,M.w*16*K,k*16*K);put(wc,M.w/2,k,M.w,k/CL*1.0)}}
   for(const q of(M.bld||[])){const by=q.y+q.h-1;if(by<y0||by>=y1)continue;const im=XI[q.im];if(!im||!im.width)continue;const sc=q.sc||1,w=im.width/3*sc/16,h=im.height/3*sc/16,cx=q.x+q.w/2+(q.ddx||0)/16;
-   put(im,cx,q.y+q.h+2/16,w,h,w*.95,1.6,q.flip?[1,0,0,1]:null)}
-  for(const o of r.spl){if(o.bld||!o.im||!o.im.width||o.y<y0||o.y>=y1||o.sy<-1e8)continue;const w=o.w/16,h=o.hh/16,cx=o.x+.5+o.dx/16,z=o.y+1+o.dy/16,big=h>1.2;
+   put(im,cx,q.y+q.h+2/16,w,h,w*.95,1.6,q.flip?[1,0,0,1]:null);(B.bim||(B.bim=[])).push([q.im,im])}
+  B.pims=new Set();for(const o of r.spl){if(o.bld||!o.im||!o.im.width||o.y<y0||o.y>=y1||o.sy<-1e8)continue;B.pims.add(o.im);{const k_=keyOf(o.im);if(ANIM.has(o.im)||(window.WANX&&WANX[k_])||/~c$/.test(k_))continue}const w=o.w/16,h=o.hh/16,cx=o.x+.5+o.dx/16,z=o.y+1+o.dy/16,big=h>1.2;
    if(o.fl){/* objet posé à plat (feuilles, pétales…) */const t=texOf(o.im);if(t){let g=groups.get('flat');if(!g)groups.set('flat',g=new Map());let a=g.get(t);if(!a)g.set(t,a=[]);fl(a,cx-w/2,z-h,cx+w/2,z,.015)}STK.add(skey(o.im,cx,z));continue}
    put(o.im,cx,z,w,h,big?w*.8:0,big?.9:0);const k=keyOf(o.im);if(ISL(k))B.lights.push(WARM(k)?[cx,h*.7,z,3.2,1.25,.62,.28]:[cx,h*.75,z,3.8,.25,.95,1.15])}
   for(const[x,y,k]of painted){const im=cutTile(k);if(!im)continue;const w=im.width/48,h=im.height/48;put(im,x+.5,y+1,Math.max(w,.9),Math.max(h,.9),0,0);B.lights.push([x+.5,.75,y+.9,2.4,.25,.95,1.15])}
@@ -16041,7 +16042,7 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
   const M=curM(),inside=!!M.inside,a=Math.max(0,Math.floor((hy-46)/CH)),b=Math.min(Math.ceil(M.h/CH)-1,Math.floor((hy+16)/CH));const need=[];for(let i=a;i<=b;i++)need.push(i);
   let built=0;for(const i of need.slice().sort((p,q)=>Math.abs(p*CH+9-hy)-Math.abs(q*CH+9-hy)))if(!BS.get(i)&&built<1){buildBand(i);built++}
   for(const[i,B]of BS)if(i<a-2||i>b+2)dropBand(B);
-  if(!built&&BS.size){const arr=[...BS.values()],B=arr[(QUE++)%arr.length];if(M.rows.slice(B.y0,B.y1).join('')!==B.key){dropBand(B);buildBand(B.i)}}
+  if(!built&&BS.size){const arr=[...BS.values()],B=arr[(QUE++)%arr.length];if(M.rows.slice(B.y0,B.y1).join('')!==B.key||(B.bim&&B.bim.some(([k,im])=>XI[k]!==im))){dropBand(B);buildBand(B.i)}}
   return need.map(i=>BS.get(i)).filter(Boolean)}
  // ---------- relevé de la liste de dessin du jeu 2D (personnages, objets, fumées, étiquettes…) ----------
  const TXT=new Map();
@@ -16050,20 +16051,28 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
  const pcol=s=>{if(typeof s!=='string')return null;let m=s.match(/rgba?\(([^)]+)\)/);if(m){const p=m[1].split(',').map(Number);return[p[0]/255,p[1]/255,p[2]/255,p.length>3?p[3]:1]}
   m=s.match(/^#([0-9a-f]{6})$/i);if(m){const n=parseInt(m[1],16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255,1]}return null};
  let LREC=[],LREC_T=0;
- window.__L25=(L,g,X,Y)=>{const rec=[];let path=[];const tr=()=>g.getTransform();const W2=(x,y,m)=>[(m.a*x+m.c*y+m.e)/3+X,(m.b*x+m.d*y+m.f)/3+Y];
+ window.__L25=(L,g,X,Y)=>{const rec=[];let path=[],rp=[],cur=null,clip=null;const cst=[],PS=CanvasRenderingContext2D.prototype;const tr=()=>g.getTransform();const W2=(x,y,m)=>[(m.a*x+m.c*y+m.e)/3+X,(m.b*x+m.d*y+m.f)/3+Y];
   const ov={
-   drawImage(im,...a){if(!im||!im.width)return;if(g.globalCompositeOperation&&g.globalCompositeOperation!=='source-over')return;if(im.tagName==='CANVAS'&&im.width===64&&im.height===64)return;
+   save(){cst.push(clip);PS.save.call(g)},restore(){clip=cst.length?cst.pop():null;PS.restore.call(g)},
+   drawImage(im,...a){if(!im||!im.width||!cur)return;if(g.globalCompositeOperation&&g.globalCompositeOperation!=='source-over')return;if(im.tagName==='CANVAS'&&im.width===64&&im.height===64)return;
     let sx=0,sy=0,sw=im.width,sh=im.height,dx,dy,dw,dh;if(a.length>=8)[sx,sy,sw,sh,dx,dy,dw,dh]=a;else if(a.length>=4)[dx,dy,dw,dh]=a;else{[dx,dy]=a;dw=im.width;dh=im.height}
-    const m=tr(),p0=W2(dx,dy,m),p1=W2(dx+dw,dy+dh,m);rec.push({im,x0:Math.min(p0[0],p1[0]),y0:Math.min(p0[1],p1[1]),x1:Math.max(p0[0],p1[0]),y1:Math.max(p0[1],p1[1]),u0:sx/im.width,v0:sy/im.height,u1:(sx+sw)/im.width,v1:(sy+sh)/im.height,flip:p1[0]<p0[0],a:g.globalAlpha})},
+    const m=tr();let P=[W2(dx,dy,m),W2(dx+dw,dy,m),W2(dx+dw,dy+dh,m),W2(dx,dy+dh,m)],u0=sx/im.width,v0=sy/im.height,u1=(sx+sw)/im.width,v1=(sy+sh)/im.height;const ax=Math.abs(m.b)<1e-4&&Math.abs(m.c)<1e-4,rs=Math.abs(m.b)>1e-3||Math.abs(Math.abs(m.a)-Math.abs(m.d))>1e-2;
+    if(clip&&ax){const cut=(p0,p1,lo,hi)=>{if(Math.abs(p1-p0)<1e-6)return[0,1];let f0=(lo-p0)/(p1-p0),f1=(hi-p0)/(p1-p0);if(f0>f1)[f0,f1]=[f1,f0];return[Math.max(0,f0),Math.min(1,f1)]};
+     const[a0,a1]=cut(P[0][0],P[1][0],clip[0],clip[2]),[b0,b1]=cut(P[0][1],P[3][1],clip[1],clip[3]);if(a1<=a0||b1<=b0)return;
+     const xA=P[0][0]+(P[1][0]-P[0][0])*a0,xB=P[0][0]+(P[1][0]-P[0][0])*a1,yA=P[0][1]+(P[3][1]-P[0][1])*b0,yB=P[0][1]+(P[3][1]-P[0][1])*b1;
+     const U0=u0+(u1-u0)*a0,U1=u0+(u1-u0)*a1,V0=v0+(v1-v0)*b0,V1=v0+(v1-v0)*b1;P=[[xA,yA],[xB,yA],[xB,yB],[xA,yB]];u0=U0;u1=U1;v0=V0;v1=V1}
+    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);cur.c.push({im,P,uv:[u0,v0,u1,v1],ax,rs,a:g.globalAlpha,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)})},
    fillText(t,x,y){t=String(t);if(!t.trim())return;const c=txtImg(t,g.font);const m=tr();let[X_,Y_]=W2(x,y,m);const w=c.cw,h=c.ch;const al=g.textAlign;if(al==='left'||al==='start')X_+=w/2;else if(al==='right'||al==='end')X_-=w/2;
-    const bl=g.textBaseline;if(bl==='top')Y_+=h/2;else if(bl==='alphabetic'||bl==='bottom')Y_-=h/3;rec.push({im:c,x0:X_-w/2,y0:Y_-h/2,x1:X_+w/2,y1:Y_+h/2,u0:0,v0:0,u1:1,v1:1,txt:1,a:1})},
-   strokeText(){},beginPath(){path=[]},
+    const bl=g.textBaseline;if(bl==='top')Y_+=h/2;else if(bl==='alphabetic'||bl==='bottom')Y_-=h/3;rec.push({im:c,x0:X_-w/2,y0:Y_-h/2,x1:X_+w/2,y1:Y_+h/2,txt:1})},
+   strokeText(){},beginPath(){path=[];rp=[]},
    ellipse(x,y,rx,ry){const m=tr(),c=W2(x,y,m);path.push([c[0],c[1],rx*Math.abs(m.a)/3,ry*Math.abs(m.d)/3])},
    arc(x,y,r){const m=tr(),c=W2(x,y,m);path.push([c[0],c[1],r*Math.abs(m.a)/3,r*Math.abs(m.d)/3])},
-   fill(){const c=pcol(g.fillStyle);if(!c){path=[];return}for(const p of path)rec.push({puff:1,x:p[0],y:p[1],rx:p[2],ry:p[3],col:[c[0],c[1],c[2],c[3]*g.globalAlpha]});path=[]},
-   fillRect(){},strokeRect(){},stroke(){},rect(){},clip(){},moveTo(){},lineTo(){},closePath(){},quadraticCurveTo(){},bezierCurveTo(){},roundRect(){},fillRect_(){}};
+   rect(x,y,w,h){const m=tr(),p=W2(x,y,m),q=W2(x+w,y+h,m);rp.push([Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])])},
+   clip(){if(!rp.length)return;let r=rp[rp.length-1];if(clip)r=[Math.max(r[0],clip[0]),Math.max(r[1],clip[1]),Math.min(r[2],clip[2]),Math.min(r[3],clip[3])];clip=r},
+   fill(){const c=pcol(g.fillStyle);if(!c||!cur){path=[];return}for(const p of path)cur.p.push({x:p[0],y:p[1],rx:p[2],ry:p[3],col:[c[0],c[1],c[2],c[3]*g.globalAlpha]});path=[]},
+   fillRect(){},strokeRect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},quadraticCurveTo(){},bezierCurveTo(){},roundRect(){}};
   for(const k in ov)g[k]=ov[k];
-  try{for(const o of L){try{o.f()}catch(e){}}}finally{for(const k in ov)delete g[k]}
+  try{for(const o of L){cur={y:o.y,c:[],p:[]};clip=null;cst.length=0;try{o.f()}catch(e){}if(cur.c.length||cur.p.length)rec.push(cur)}}finally{cur=null;for(const k in ov)delete g[k]}
   LREC=rec;LREC_T=performance.now()};
  // ---------- rendu ----------
  function init(){gl=cv.getContext('webgl2',{antialias:false,alpha:false});if(!gl)throw 'webgl2';
@@ -16085,21 +16094,33 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
   const rec=(now-LREC_T<400)?LREC:[];const dynL=[];
   const ALLL=[];for(const B of bands)for(const l of B.lights)ALLL.push(l);
   const imgs=new Map(),flats=new Map(),puffs=[],shadows=[],texts=new Map();
+  const NEWDYN=[],trans=new Map();const bldR=[];for(const q of(M.bld||[])){const im=XI[q.im];if(!im||!im.width)continue;const sc=q.sc||1,w=im.width/3*sc/16,cx=q.x+q.w/2+(q.ddx||0)/16;if(Math.abs(q.y-cam[2])>40)continue;bldR.push([q,cx-w/2-.15,cx+w/2+.15,q.y+q.h+2/16])}
+  const boards=[];for(const it of rec)if(!it.txt&&it.c.length===1&&it.c[0].ax)boards.push(it.c[0]);
+  const quad=(a,c,base,zP)=>{const V=c.P.map(p=>{const H=(base*16-p[1])/16;return[p[0]/16,CL*H,zP-SL*H]}),[u0,v0,u1,v1]=c.uv,UV=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];for(const k of[0,1,2,0,2,3])a.push(V[k][0],V[k][1],V[k][2],UV[k][0],UV[k][1])};
   for(const r of rec){
-   if(r.puff){const c=r.col;if(c[0]+c[1]+c[2]<.75){shadows.push(r)}else puffs.push(r);continue}
-   const w=(r.x1-r.x0)/16,h=(r.y1-r.y0)/16,cx=(r.x0+r.x1)/32,bot=r.y1/16;if(w<=0||h<=0)continue;
-   if(!r.txt&&(STK.has(skey(r.im,cx,bot))||STK.has(skey(r.im,cx,bot-2/16))))continue;
-   const u0=r.flip?r.u1:r.u0,u1=r.flip?r.u0:r.u1;
-   if(r.txt){/* l'étiquette est écrite sur son panneau : on cherche le panneau juste dessous et on la pose sur sa planche */
-    const ty=(r.y0+r.y1)/2;let best=null;for(const q of rec){if(q.puff||q.txt||q.x0>cx*16||q.x1<cx*16||q.y1<ty||q.y1-ty>34)continue;if(!best||q.y1<best.y1)best=q}
+   if(r.txt){const w=(r.x1-r.x0)/16,h=(r.y1-r.y0)/16,cx=(r.x0+r.x1)/32,bot=r.y1/16;/* l'étiquette est écrite sur son panneau : on cherche le panneau juste dessous et on la pose sur sa planche */
+    const ty=(r.y0+r.y1)/2;let best=null;for(const q of boards){if(q.x0>cx*16||q.x1<cx*16||q.y1<ty||q.y1-ty>34)continue;if(!best||q.y1<best.y1)best=q}
     let a=texts.get(r.im);if(!a)texts.set(r.im,a=[]);
     if(best){const sc=Math.min(.92,(best.x1-best.x0)/16*.92/w),base=best.y1/16,hc=(best.y1-best.y0)/16*.64,hb=Math.max(.02,hc-h*sc/2);bb(a,cx,base+.06-SL*hb,w*sc,h*sc,CL*hb)}
     else bb(a,cx,bot+1,w*.9,h*.9,1.2);continue}
-   if(h<=14/16&&w/h>=1.3||(w>=3&&!keyOf(r.im))){let a=flats.get(r.im);if(!a)flats.set(r.im,a=[]);fl(a,cx-w/2,bot-h,cx+w/2,bot,.02,u0,r.v0,u1,r.v1);continue}
-   const k=keyOf(r.im);let zb=bot,lift=0;
-   if(!/^C_/.test(k)&&!r.im.__chr){for(const q of(M.bld||[])){if(cx<q.x||cx>q.x+q.w||bot<q.y-.2||bot>=q.y+q.h)continue;const base=q.y+q.h+2/16;lift=base-bot;zb=base+.06;break}}
-   let a=imgs.get(r.im);if(!a)imgs.set(r.im,a=[]);bb(a,cx,zb-SL*lift,w,h,CL*lift,u0,r.v0,u1,r.v1);
-   if(ISL(k)||r.im===XI.X_DOORLAN||(window.CYLAN&&r.im===CYLAN()))dynL.push(WARM(k)||r.im===XI.X_DOORLAN?[cx,lift+h*.6,zb,3.2,1.25,.62,.28]:[cx,lift+h*.6,zb,3.6,.25,.95,1.15])}
+   const pf=[];for(const p of r.p){const c=p.col;if(c[0]+c[1]+c[2]<.75)shadows.push(p);else pf.push(p)}
+   let bot=-1e9,xa=1e9,xb=-1e9;for(const c of r.c){if(c.y1>bot)bot=c.y1;if(c.x0<xa)xa=c.x0;if(c.x1>xb)xb=c.x1}for(const p of pf){bot=Math.max(bot,p.y+p.ry);xa=Math.min(xa,p.x-p.rx);xb=Math.max(xb,p.x+p.rx)}
+   if(bot<-1e8)continue;
+   /* l'objet appartient-il à un bâtiment (rang de tri du jeu 2D dans son emprise) ? il se pose alors sur la façade */
+   const cxI=(xa+xb)/32,yI=(r.y||0)/16;let base=bot/16,zP=base,att=0;
+   for(const[q,l,rr,b]of bldR){if(yI<q.y-.1||yI>q.y+q.h+.3||cxI<l||cxI>rr)continue;base=b;zP=b+.06;att=1;break}
+   for(const c of r.c){const w=(c.x1-c.x0)/16,h=(c.y1-c.y0)/16,ccx=(c.x0+c.x1)/32,cb=c.y1/16;if(w<=0||h<=0)continue;
+    if(c.rs&&!ANIM.has(c.im)&&keyOf(c.im)){ANIM.add(c.im);NEWDYN.push(c.im)}
+    if(ANIM.has(c.im)){}
+    else if(c.ax){if(STK.has(skey(c.im,ccx,cb))||STK.has(skey(c.im,ccx,cb-2/16)))continue}
+    else{/* arbre ou objet qui ondule au vent (cisaillé depuis sa base) : déjà posé en dur, on garde la version fixe */const bx=(c.P[2][0]+c.P[3][0])/32,by=Math.max(c.P[2][1],c.P[3][1])/16;if(STK.has(skey(c.im,bx,by))||STK.has(skey(c.im,bx,by-2/16)))continue}
+    if(!att&&r.c.length===1&&c.ax&&(h<=14/16&&w/h>=1.3||(w>=3&&!keyOf(c.im)))){let a=flats.get(c.im);if(!a)flats.set(c.im,a=[]);const[u0,v0,u1,v1]=c.uv,fx=c.P[1][0]<c.P[0][0];fl(a,c.x0/16,cb-h,c.x1/16,cb,.02,fx?u1:u0,v0,fx?u0:u1,v1);continue}
+    if(c.a<.03)continue;
+    if(c.a<.97){const al=Math.round(c.a*10)/10,kq=idOf(c.im)+'|'+al;let T_=trans.get(kq);if(!T_)trans.set(kq,T_={im:c.im,al,a:[]});quad(T_.a,c,base,zP+.01);continue}
+    let a=imgs.get(c.im);if(!a)imgs.set(c.im,a=[]);quad(a,c,base,zP);
+    const k=keyOf(c.im),lift=base-cb;if(ISL(k)||c.im===XI.X_DOORLAN||(window.CYLAN&&c.im===CYLAN()))dynL.push(WARM(k)||c.im===XI.X_DOORLAN?[ccx,lift+h*.6,zP,3.2,1.25,.62,.28]:[ccx,lift+h*.6,zP,3.6,.25,.95,1.15])}
+   for(const p of pf){p.H=(base*16-p.y)/16;p.zP=zP;puffs.push(p)}}
+  if(NEWDYN.length)for(const B of[...BS.values()])if(B.pims&&NEWDYN.some(im=>B.pims.has(im)))dropBand(B);
   for(const l of dynL)ALLL.push(l);
   const Ls=ALLL.map(l=>[l,(l[0]-cam[0])**2+(l[2]-cam[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,light?12:32).map(a=>a[0]);
   sizeFB();const target=light?null:FB.sc;
@@ -16109,7 +16130,7 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
   const G=P.gnd;setL(G,vp,amb,Ls,lk,eye,t,fogc);for(const B of bands){gl.uniform1f(G.U.hw,B.wtex?1:0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B.wtex||B.gtex);gl.uniform1i(G.U.wm,1);drawBuf(G,B.gbuf,B.gtex)}
   // objets à plat et ombres
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const F=P.flat;setL(F,vp,amb,Ls,lk,eye,t,fogc);for(const B of bands)for(const[t_,b]of B.flat)drawBuf(F,b,t_);for(const[im,a]of flats){const t_=texOf(im);if(t_)drawBuf(F,dyn(a),t_)}
+  const F=P.flat;setL(F,vp,amb,Ls,lk,eye,t,fogc);gl.uniform1f(F.U.al,1);for(const B of bands)for(const[t_,b]of B.flat)drawBuf(F,b,t_);for(const[im,a]of flats){const t_=texOf(im);if(t_)drawBuf(F,dyn(a),t_)}
   const S_=P.sh;gl.useProgram(S_);gl.uniformMatrix4fv(S_.U.vp,false,vp);gl.uniform1f(S_.U.a,.42);for(const B of bands)drawBuf(S_,B.shad);
   if(shadows.length){const a=[];for(const s of shadows){const rx=Math.max(.15,s.rx/16),ry=Math.max(.08,s.ry/16)*1.6;fl(a,s.x/16-rx,s.y/16-ry,s.x/16+rx,s.y/16+ry,.03)}gl.uniform1f(S_.U.a,.5);drawBuf(S_,dyn(a))}
   gl.depthMask(true);gl.disable(gl.BLEND);
@@ -16122,8 +16143,9 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
   gl.uniform4f(L_.U.hs,0,0,0,0);for(const[im,a]of texts){const t_=texOf(im,1);if(t_)drawBuf(L_,dyn(a),t_)}
   // fumées et poussières du jeu
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  if(trans.size){setL(F,vp,amb,Ls,lk,eye,t,fogc);for(const T_ of trans.values()){const t_=texOf(T_.im);if(!t_)continue;gl.uniform1f(F.U.al,T_.al);drawBuf(F,dyn(T_.a),t_)}gl.uniform1f(F.U.al,1)}
   if(puffs.length){const Pp=P.puff;gl.useProgram(Pp);gl.uniformMatrix4fv(Pp.U.vp,false,vp);for(const p of puffs){const a=[];const r=Math.max(.06,p.rx/16);
-    /* une bouffée dessinée à y (2D) monte au-dessus de son point de départ : on la place à la verticale */bb(a,p.x/16,p.y/16+1.4,r*2,r*2,(1.4)*CL-r);gl.uniform4fv(Pp.U.col,p.col);drawBuf(Pp,dyn(a))}}
+    /* une bouffée dessinée à y (2D) monte au-dessus de son point de départ : on la place à la verticale */bb(a,p.x/16,p.zP-SL*p.H,r*2,r*2,CL*p.H-r);gl.uniform4fv(Pp.U.col,p.col);drawBuf(Pp,dyn(a))}}
   if(!inside){const Fl=P.leaf;gl.useProgram(Fl);gl.uniformMatrix4fv(Fl.U.vp,false,vp);gl.uniform1f(Fl.U.a,.95);
    for(const grp of[0,1]){const a=[];for(const B of bands)for(const l of B.leaves){if((l.c<.5?0:1)!==grp||Math.abs(l.x-cam[0])>14||Math.abs(l.z-cam[2])>22)continue;const yy=((l.y-t*l.sp)%6+6)%6+.1,xx=l.x+Math.sin(t*1.3+l.ph)*.6;bb(a,xx,l.z,.2,.14,yy)}
     gl.uniform3f(Fl.U.col,.78,grp?.36:.16,.08);if(a.length)drawBuf(Fl,dyn(a))}}
