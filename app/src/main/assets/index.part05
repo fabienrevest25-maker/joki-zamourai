@@ -15911,7 +15911,7 @@ function title(){G.scene='title';G.busy=true;{const l=$('#boot');if(l)l.remove()
 (function boot(){if(!document.getElementById('scr')||!document.body){return setTimeout(boot,300)}
  const RG={y0:3490,y1:99999},ORG=3400;
  const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
- let mode=LS('jz25d')||'full',fpsW=[];
+ let mode=LS('jz25d')||'light',fpsW=[];
  const scr=document.getElementById('scr');if(!scr)return;
  const cv=document.createElement('canvas');cv.id='c25';cv.style.cssText='position:absolute;pointer-events:none;display:none;image-rendering:auto';
  scr.parentElement.insertBefore(cv,scr.nextSibling);
@@ -15949,14 +15949,14 @@ precision mediump float;in vec2 v;in vec3 wp;uniform vec3 col;uniform float a;ou
  const VSQ=`#version 300 es
 in vec3 p;out vec2 v;void main(){v=p.xy*.5+.5;gl_Position=vec4(p.xy,0.,1.);}`;
  const FS_BRIGHT=`#version 300 es
-precision mediump float;in vec2 v;uniform sampler2D t;out vec4 o;void main(){vec3 c=texture(t,v).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.62,1.,l),1.);}`;
+precision mediump float;in vec2 v;uniform sampler2D t;out vec4 o;void main(){vec3 c=texture(t,v).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.82,1.,l),1.);}`;
  const FS_BLUR=`#version 300 es
 precision mediump float;in vec2 v;uniform sampler2D t;uniform vec2 d;out vec4 o;void main(){vec3 s=texture(t,v).rgb*.227;
  s+=(texture(t,v+d).rgb+texture(t,v-d).rgb)*.194;s+=(texture(t,v+d*2.).rgb+texture(t,v-d*2.).rgb)*.121;s+=(texture(t,v+d*3.).rgb+texture(t,v-d*3.).rgb)*.054;s+=(texture(t,v+d*4.).rgb+texture(t,v-d*4.).rgb)*.016;o=vec4(s,1.);}`;
  const FS_FIN=`#version 300 es
 precision mediump float;in vec2 v;uniform sampler2D sc;uniform sampler2D bl;uniform sampler2D bm;out vec4 o;
-void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,.42,abs(v.y-.47));vec3 c=mix(a,b,m)+texture(bm,v).rgb*1.15;
- c=pow(c,vec3(1.02))*1.06;c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.25);float vg=smoothstep(1.15,.35,length((v-.5)*vec2(1.1,.95)));o=vec4(c*mix(.72,1.,vg),1.);}`;
+void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,.42,abs(v.y-.47));vec3 c=mix(a,b,m*.8)+texture(bm,v).rgb*.3;
+ c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.12);float vg=smoothstep(1.2,.4,length((v-.5)*vec2(1.1,.95)));o=vec4(c*mix(.85,1.,vg),1.);}`;
  const FS_GRADE=`#version 300 es
 precision mediump float;in vec2 v;uniform sampler2D sc;out vec4 o;void main(){vec3 c=texture(sc,v).rgb*1.04;c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.2);o=vec4(c,1.);}`;
  // ---------- maths ----------
@@ -16053,7 +16053,7 @@ precision mediump float;in vec2 v;uniform sampler2D sc;out vec4 o;void main(){ve
   const bands=stream(hv.y);const tg=[Math.max(7,Math.min(MAPS.world.w-7,hv.x+.5)),.8,hv.y+1-ORG-4.5];if(!cam)cam=tg.slice();for(let i=0;i<3;i++)cam[i]+=(tg[i]-cam[i])*Math.min(1,dt*6);
   const dist=34,eye=[cam[0],cam[1]+Math.sin(PITCH)*dist,cam[2]+Math.cos(PITCH)*dist];
   const vp=mul(persp(.56,cv.width/cv.height,.5,140),look(eye,cam,[0,1,0]));
-  const night=!!window.__NIGHT,amb=night?[.42,.42,.62]:[.86,.80,.80],lk=night?1.25:.75,fogc=night?[.12,.12,.22]:[.42,.38,.52];
+  const night=!!window.__NIGHT,amb=night?[.42,.42,.62]:[.86,.80,.80],lk=light?(night?1.25:.75):(night?1.0:.55),fogc=night?[.12,.12,.22]:[.42,.38,.52];
   // lumières les plus proches
   const ALLL=[];for(const B of bands)for(const l of B.lights)ALLL.push(l);const Ls=ALLL.map(l=>[l,(l[0]-cam[0])**2+(l[2]-cam[2])**2]).sort((a,b)=>a[1]-b[1]).slice(0,light?12:32).map(a=>a[0]);
   const LA=new Float32Array(128),LC=new Float32Array(96);Ls.forEach((l,i)=>{LA.set([l[0],l[1],l[2],l[3]],i*4);LC.set([l[4]*lk,l[5]*lk,l[6]*lk],i*3)});
@@ -16091,9 +16091,9 @@ precision mediump float;in vec2 v;uniform sampler2D sc;out vec4 o;void main(){ve
   // halos du Kiryoku (additif)
   gl.blendFunc(gl.ONE,gl.ONE);const G_=P.glow;gl.useProgram(G_);gl.uniformMatrix4fv(G_.U.vp,false,vp);
   for(const cy of[1,0]){const a=[];for(const l of Ls){if((l[4]<.5?1:0)!==cy)continue;const r=cy?.95:.8;bb(a,l[0],l[2]+.05,r*2,r*2,l[1]-r)}
-   gl.uniform3f(G_.U.col,...(cy?[.25,.95,1.15]:[1.25,.62,.28]));gl.uniform1f(G_.U.a,night?.75:.4);if(a.length)drawBuf(G_,dyn(a))}
+   gl.uniform3f(G_.U.col,...(cy?[.25,.95,1.15]:[1.25,.62,.28]));gl.uniform1f(G_.U.a,light?(night?.75:.4):(night?.45:.2));if(a.length)drawBuf(G_,dyn(a))}
   if(!light){const a=[];for(const B of bands)for(const m of B.motes){if(Math.abs(m.x-cam[0])>12||Math.abs(m.z-cam[2])>20)continue;const k=(t*m.sp+m.ph)%1;bb(a,m.x+Math.sin(t+m.ph*9)*.15,m.z,.16,.16,1+k*2.2)}
-   gl.uniform3f(G_.U.col,.3,.85,1.);gl.uniform1f(G_.U.a,.6);if(a.length)drawBuf(G_,dyn(a))}
+   gl.uniform3f(G_.U.col,.3,.85,1.);gl.uniform1f(G_.U.a,.35);if(a.length)drawBuf(G_,dyn(a))}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
   if(!light){const w=cv.width,h=cv.height;
    quadPass(P.blur,FB.h1,p=>{bindT(p,'t',FB.sc.t,0);gl.uniform2f(p.U.d,2/w,0)});quadPass(P.blur,FB.h2,p=>{bindT(p,'t',FB.h1.t,0);gl.uniform2f(p.U.d,0,2/h)});
