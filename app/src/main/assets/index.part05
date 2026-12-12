@@ -14213,7 +14213,7 @@ window.UIS=(()=>{
    Puis, le long des lisières, des touffes d'herbes hautes et des buissons de la zone (sprites existants) cassent la ligne. */
 (()=>{const ZB=new Set([0,1,2,6,7,8,10,19,20,22]),M=()=>MAPS.world;
  const cl=c=>c==='.'||c===','||c==='w'?'g':c==='_'?'p':c==='='?'r':c==='T'?'f':null;
- const clx=(at,x,y)=>{const c=at(x,y);if(c!=='D')return cl(c);const n={};for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const k=clx(at,x+a,y+b);if(k)n[k]=(n[k]||0)+1}let bk=null,bn=0;for(const k in n)if(n[k]>bn){bn=n[k];bk=k}return bk};
+ const clx=(at,x,y)=>{const c=at(x,y);if(c!=='D')return cl(c);const n={};for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const c2=at(x+a,y+b);const k=c2==='D'?null:cl(c2);if(k)n[k]=(n[k]||0)+1}let bk=null,bn=0;for(const k in n)if(n[k]>bn){bn=n[k];bk=k}return bk};
  const OK={'g|p':1,'p|g':1,'g|f':1,'f|g':1,'g|r':1,'r|g':1,'p|f':1,'f|p':1};
  const hs=(a,b)=>{let h=(a*374761393+b*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return(h^(h>>>16))>>>0};
  const SCR={},scr=(k,w,h)=>{let c=SCR[k];if(!c||c.width!==w||c.height!==h){c=SCR[k]=document.createElement('canvas');c.width=w;c.height=h;c.g=c.getContext('2d')}return c};
@@ -16033,12 +16033,12 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
     const im=tg[h%tg.length],s=.42+(h>>8)%30/100;put(im,x+.15+((h>>4)%70)/100,y+.4+((h>>12)%55)/100,im.width/48*s,im.height/48*s,0,0)}}}}
   const flat=groups.get('flat');groups.delete('flat');
   B.groups=[...groups].map(([t,a])=>[t,mkBuf(a)]);B.flat=flat?[...flat].map(([t,a])=>[t,mkBuf(a)]):[];B.shad=mkBuf(shad);
-  let s=i*7+3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;B.leaves=[];if(!inside)for(let k=0;k<14;k++)B.leaves.push({x:rnd()*M.w,z:y0+rnd()*CH,y:rnd()*6,sp:.4+rnd()*.5,ph:rnd()*6.28,c:rnd()});
+  let s=i*7+3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;B.leaves=[];if(!inside&&window.PRO)for(let k=0;k<14;k++)B.leaves.push({x:rnd()*M.w,z:y0+rnd()*CH,y:rnd()*6,sp:.4+rnd()*.5,ph:rnd()*6.28,c:rnd()});
   B.motes=[];for(const L of B.lights)if(L[4]<.5)for(let k=0;k<3;k++)B.motes.push({x:L[0]+(rnd()-.5)*1.2,z:L[2]+(rnd()-.5)*.8,ph:rnd(),sp:.25+rnd()*.3});
   BS.set(i,B);return B}
  function dropBand(B){for(const t of[B.gtex,B.wtex])if(t){gl.deleteTexture(t);for(const[k,v]of TX)if(v===t)TX.delete(k)}gl.deleteBuffer(B.gbuf);gl.deleteBuffer(B.shad);for(const[,b]of B.groups)gl.deleteBuffer(b);for(const[,b]of B.flat)gl.deleteBuffer(b);for(const k of B.keys)STK.delete(k);BS.delete(B.i)}
  function stream(hy){if(BMAP!==W.map){for(const B of[...BS.values()])dropBand(B);BMAP=W.map;STK.clear()}
-  const M=curM(),inside=!!M.inside,a=Math.max(inside?0:Math.floor(3490/CH),Math.floor((hy-46)/CH)),b=Math.min(Math.ceil(M.h/CH)-1,Math.floor((hy+16)/CH));const need=[];for(let i=a;i<=b;i++)need.push(i);
+  const M=curM(),inside=!!M.inside,a=Math.max(0,Math.floor((hy-46)/CH)),b=Math.min(Math.ceil(M.h/CH)-1,Math.floor((hy+16)/CH));const need=[];for(let i=a;i<=b;i++)need.push(i);
   let built=0;for(const i of need.slice().sort((p,q)=>Math.abs(p*CH+9-hy)-Math.abs(q*CH+9-hy)))if(!BS.get(i)&&built<1){buildBand(i);built++}
   for(const[i,B]of BS)if(i<a-2||i>b+2)dropBand(B);
   if(!built&&BS.size){const arr=[...BS.values()],B=arr[(QUE++)%arr.length];if(M.rows.slice(B.y0,B.y1).join('')!==B.key){dropBand(B);buildBand(B.i)}}
@@ -16137,8 +16137,8 @@ void main(){vec3 a=texture(sc,v).rgb,b=texture(bl,v).rgb;float m=smoothstep(.12,
    quadPass(P.fin,null,p=>{bindT(p,'sc',FB.sc.t,0);bindT(p,'bl',FB.h2.t,1);bindT(p,'bm',FB.q1.t,2)})}}
  /* cadre du relevé 2D : large et tourné vers le haut de l'écran, là où la caméra 2.5D regarde */
  window.__OVC=(VW,VH)=>{const H=W.H,M=curM();if(M&&M.inside)return[-40,-40];return[(H.px||H.x)*16+8-VW/2,(H.py||H.y)*16-VH*.8]};
- const OKMAP=m=>{const M=MAPS[m];if(!M)return false;if(m==='world')return W.H&&W.H.y>=3490;return !!M.inside&&!/^(dj|palais|tour|tro)/.test(m)};
- function inZone(){try{return !!window.PRO&&G.scene==='world'&&OKMAP(W.map)&&!(window.Battle&&Battle.on)}catch(e){return false}}
+ const OKMAP=m=>!!MAPS[m];
+ function inZone(){try{return G.scene==='world'&&OKMAP(W.map)&&!(window.Battle&&Battle.on)}catch(e){return false}}
  function place(){const r=scr.getBoundingClientRect(),pr=scr.parentElement.getBoundingClientRect();cv.style.left=(r.left-pr.left)+'px';cv.style.top=(r.top-pr.top)+'px';cv.style.width=r.width+'px';cv.style.height=r.height+'px';
   const W_=mode==='light'?400:540,H_=Math.round(W_*r.height/Math.max(1,r.width));if(cv.width!==W_||cv.height!==H_){cv.width=W_;cv.height=H_}}
  let fc=0,ft=performance.now(),T_ON=0;
